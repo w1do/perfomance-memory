@@ -71,6 +71,7 @@ export type IconName =
   | 'clock'
   | 'download'
   | 'upload'
+  | 'image'
   | 'server'
   | 'lock'
   | 'logout';

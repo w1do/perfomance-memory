@@ -28,4 +28,8 @@ export function hygieneRoutes(app: FastifyInstance, core: Core): void {
     await core.hygiene.distinct(body.ids);
     return { ok: true };
   });
+
+  app.get('/api/hygiene/attachments', async () => core.hygiene.attachments());
+
+  app.post('/api/hygiene/attachments/clean', async () => core.hygiene.cleanAttachments());
 }

@@ -1,6 +1,7 @@
 /** Экспорт схемы: выбранные папки (с вложенными и предками пути) и их активные правила, без векторов и id. */
 import { FolderError } from '../folders/service.js';
 import { joinPath } from '../folders/tree.js';
+import { rulesCount } from '../format/text.js';
 import type { PrefDeps } from '../preferences/deps.js';
 import { PreferenceError } from '../preferences/schemas.js';
 import { buildPreferenceFilter } from '../qdrant/filters.js';
@@ -12,6 +13,7 @@ import {
   MAX_RAW_TEXT,
   SCHEMA_FORMAT,
   SCHEMA_VERSION,
+  type ExportResult,
   type ExportInput,
   type PackagePreference,
   type SchemaPackage,
@@ -74,10 +76,23 @@ function toPackageRule(p: PreferencePayload): PackagePreference {
   };
 }
 
+/** Правила с картинками в папках пакета: сами картинки в пакет не входят, о них предупреждаем. */
+async function attachmentsCount(deps: PrefDeps, folders: FolderPayload[]): Promise<number> {
+  const exported = new Set(folders.map((f) => joinPath(f.path)));
+  const rules = await deps.store.allPreferences(buildPreferenceFilter({ with_attachments: true }));
+  return rules.filter((p) => exported.has(joinPath(p.folder_path))).length;
+}
+
+function exportWarning(rules: number): string | null {
+  if (!rules) return null;
+  const verb = rules === 1 ? 'содержит' : 'содержат';
+  return `${rulesCount(rules)} ${verb} референсы, картинки в пакет не входят`;
+}
+
 export async function buildSchemaPackage(
   deps: PrefDeps,
   input: ExportInput,
-): Promise<SchemaPackage> {
+): Promise<ExportResult> {
   const all = await deps.folders.list();
   const folders = withAncestors(all, selectFolders(all, input));
   const ids = new Set(folders.map((f) => f.id));
@@ -94,7 +109,8 @@ export async function buildSchemaPackage(
     (a, b) => byPath(a.folder_path, b.folder_path) || a.created_at.localeCompare(b.created_at),
   );
   deps.log.info({ folders: folders.length, preferences: rules.length }, 'schema exported');
-  return {
+  const attachmentsRules = await attachmentsCount(deps, folders);
+  const pkg: SchemaPackage = {
     format: SCHEMA_FORMAT,
     version: SCHEMA_VERSION,
     name: input.name,
@@ -108,5 +124,10 @@ export async function buildSchemaPackage(
       description: f.description,
     })),
     preferences: sortedRules.map(toPackageRule),
+  };
+  return {
+    package: pkg,
+    attachments: { rules: attachmentsRules },
+    warning: exportWarning(attachmentsRules),
   };
 }

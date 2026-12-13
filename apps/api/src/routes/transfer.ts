@@ -11,9 +11,9 @@ import {
 const pkgBody = z.record(z.string(), z.unknown());
 
 export function transferRoutes(app: FastifyInstance, core: Core): void {
-  app.post('/api/export/schema', async (req) =>
-    core.transfer.export(exportInputSchema.parse(req.body)),
-  );
+  app.post('/api/export/schema', async (req) => {
+    return core.transfer.export(exportInputSchema.parse(req.body));
+  });
 
   app.post('/api/import/schema/preview', { bodyLimit: IMPORT_MAX_BYTES }, async (req) => {
     const body = z.object({ package: pkgBody }).parse(req.body);

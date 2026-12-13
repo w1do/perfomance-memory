@@ -1,4 +1,4 @@
-import { formatConstraint } from '../export/markdown.js';
+import { attachmentsLine, formatConstraint } from '../export/markdown.js';
 import { LEVEL_LABEL } from '../level.js';
 import type { FolderNode, PreferencePayload } from '../types.js';
 
@@ -15,6 +15,8 @@ export function formatRule(p: PreferencePayload): string {
   if (p.why) parts.push(`  почему: ${p.why}`);
   if (p.example_good) parts.push(`  так: ${p.example_good}`);
   if (p.example_bad) parts.push(`  не так: ${p.example_bad}`);
+  const refs = attachmentsLine(p);
+  if (refs) parts.push(`  ${refs}`);
   const meta: string[] = [];
   if (p.applies_to.length) meta.push(`applies_to: ${p.applies_to.join(', ')}`);
   if (p.project) meta.push(`project: ${p.project}`);

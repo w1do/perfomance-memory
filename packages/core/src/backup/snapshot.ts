@@ -3,11 +3,12 @@
  * сервере. Каталог копии пишется как <stamp>.partial и переименовывается только после успеха (атомарно).
  */
 import { createWriteStream, existsSync } from 'node:fs';
-import { copyFile, mkdir, rename, stat, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readdir, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import type { QdrantClient } from '@qdrant/js-client-rest';
+import { ATTACHMENTS_DIR, AttachmentDirs } from '../attachments/paths.js';
 import type { Config } from '../env.js';
 import { MAIN_FILE } from '../export/writer.js';
 import type { Logger } from '../logger.js';
@@ -22,6 +23,8 @@ export interface BackupManifest {
   schema_version: number;
   collections: { name: string; file: string; bytes: number }[];
   preferences_md: boolean;
+  /** каталог вложений в копии; у копий до появления референсов блока нет — читается как ноль файлов */
+  attachments?: { files: number; bytes: number };
 }
 
 /** Все коллекции сервиса: правила, папки и служебная коллекция с конфигурацией эмбеддингов. */
@@ -38,6 +41,28 @@ export function qdrantHeaders(config: Config): Record<string, string> {
 }
 
 const stampNow = () => new Date().toISOString().replace(/[:.]/g, '-');
+
+/** Вложения копируются целиком рядом со снимками: снимок Qdrant и файлы восстанавливаются парой. */
+async function copyAttachments(
+  dataDir: string | null | undefined,
+  target: string,
+): Promise<{ files: number; bytes: number }> {
+  if (!dataDir) return { files: 0, bytes: 0 };
+  const source = new AttachmentDirs(dataDir).root;
+  if (!existsSync(source)) return { files: 0, bytes: 0 };
+  await cp(source, target, { recursive: true });
+  let files = 0;
+  let bytes = 0;
+  for (const dir of await readdir(target, { withFileTypes: true })) {
+    if (!dir.isDirectory()) continue;
+    for (const file of await readdir(join(target, dir.name), { withFileTypes: true })) {
+      if (!file.isFile()) continue;
+      files++;
+      bytes += (await stat(join(target, dir.name, file.name))).size;
+    }
+  }
+  return { files, bytes };
+}
 
 async function download(config: Config, collection: string, snapshot: string, target: string) {
   const url = `${config.QDRANT_URL}/collections/${collection}/snapshots/${encodeURIComponent(snapshot)}`;
@@ -78,6 +103,7 @@ export async function createBackup(args: {
   const md = args.dataDir ? join(args.dataDir, MAIN_FILE) : null;
   const withMd = md !== null && existsSync(md);
   if (withMd) await copyFile(md, join(partial, MAIN_FILE));
+  const attachments = await copyAttachments(args.dataDir, join(partial, ATTACHMENTS_DIR));
 
   const manifest: BackupManifest = {
     created_at: new Date().toISOString(),
@@ -86,6 +112,7 @@ export async function createBackup(args: {
     schema_version: SCHEMA_VERSION,
     collections,
     preferences_md: withMd,
+    attachments,
   };
   await writeFile(join(partial, MANIFEST), `${JSON.stringify(manifest, null, 2)}\n`);
   await rename(partial, dir);

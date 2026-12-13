@@ -36,6 +36,7 @@
   --z-dock: 30;
   --z-header: 40;
   --z-modal: 50;
+  --z-lightbox: 55;
   --z-toast: 60;
   --z-tip: 70;
 }

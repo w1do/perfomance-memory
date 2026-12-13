@@ -31,6 +31,7 @@ export const PREFERENCE_INDEXES: IndexSpec[] = [
   ].map((field) => ({ field, schema: 'keyword' as const })),
   { field: 'strength', schema: 'integer' },
   { field: 'folder_depth', schema: 'integer' },
+  { field: 'attachment_count', schema: 'integer' },
   { field: 'is_active', schema: 'bool' },
   { field: 'created_at', schema: 'datetime' },
   { field: 'updated_at', schema: 'datetime' },

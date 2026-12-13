@@ -27,13 +27,15 @@ describe('REST transfer: export → preview → apply', () => {
     const res = await post(source, cookie, '/api/export/schema', { all: true, name: 'Тест' });
     expect(res.statusCode).toBe(200);
     const body = res.json();
-    expect(body.format).toBe('preference-memory/schema');
-    expect(body.counts.preferences).toBeGreaterThanOrEqual(1);
+    expect(body.package.format).toBe('preference-memory/schema');
+    expect(body.package.counts.preferences).toBeGreaterThanOrEqual(1);
+    expect(body.attachments.rules).toBe(0);
+    expect(body.warning).toBeNull();
     expect(res.body).not.toContain('sk-secret-value');
   });
 
   it('previews, applies once, then applies the same file with nothing new', async () => {
-    const exported = (
+    const { package: exported } = (
       await post(source, cookie, '/api/export/schema', { all: true, name: 'Тест' })
     ).json();
 

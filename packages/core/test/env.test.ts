@@ -111,4 +111,46 @@ describe('env validation', () => {
     expect(c.SEED_DEMO).toBe(true);
     expect(c.PUBLIC_URL).toBe('https://x.ru');
   });
+
+  it('attachment limits come from .env with defaults 8/5/true/6/6', () => {
+    const c = loadConfig(base);
+    expect(c.ATTACH_MAX_PER_RULE).toBe(8);
+    expect(c.ATTACH_MAX_MB).toBe(5);
+    expect(c.MCP_IMAGES_ENABLED).toBe(true);
+    expect(c.MCP_MAX_IMAGES).toBe(6);
+    expect(c.MCP_MAX_IMAGES_MB).toBe(6);
+    const custom = loadConfig({
+      ...base,
+      ATTACH_MAX_PER_RULE: '3',
+      ATTACH_MAX_MB: '2',
+      MCP_IMAGES_ENABLED: 'false',
+      MCP_MAX_IMAGES: '4',
+      MCP_MAX_IMAGES_MB: '8',
+    });
+    expect(custom).toMatchObject({
+      ATTACH_MAX_PER_RULE: 3,
+      ATTACH_MAX_MB: 2,
+      MCP_IMAGES_ENABLED: false,
+      MCP_MAX_IMAGES: 4,
+      MCP_MAX_IMAGES_MB: 8,
+    });
+  });
+
+  it('rejects ATTACH_MAX_PER_RULE=0, ATTACH_MAX_MB=51 and MCP_MAX_IMAGES=0', () => {
+    expect(() => loadConfig({ ...base, ATTACH_MAX_PER_RULE: '0' })).toThrow(
+      /ATTACH_MAX_PER_RULE — должно быть не меньше 1/,
+    );
+    expect(() => loadConfig({ ...base, ATTACH_MAX_MB: '51' })).toThrow(
+      /ATTACH_MAX_MB — должно быть не больше 50/,
+    );
+    try {
+      loadConfig({ ...base, MCP_MAX_IMAGES: '0', MCP_MAX_IMAGES_MB: '0' });
+      expect.fail('should throw');
+    } catch (e) {
+      expect((e as EnvError).variables.sort()).toEqual(['MCP_MAX_IMAGES', 'MCP_MAX_IMAGES_MB']);
+    }
+    expect(() => loadConfig({ ...base, MCP_IMAGES_ENABLED: 'maybe' })).toThrow(
+      /MCP_IMAGES_ENABLED — одно из: true, false, 1, 0, yes, no/,
+    );
+  });
 });

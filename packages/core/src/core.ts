@@ -2,6 +2,8 @@ import { resolve } from 'node:path';
 import type { QdrantClient } from '@qdrant/js-client-rest';
 import { OpenAiProvider } from './ai/openai.js';
 import type { AiProvider } from './ai/provider.js';
+import { AttachmentDirs } from './attachments/paths.js';
+import { AttachmentService } from './attachments/service.js';
 import { contextForTask } from './context/task.js';
 import type { Config } from './env.js';
 import { buildMarkdown } from './export/markdown.js';
@@ -37,7 +39,8 @@ export function createCore(opts: CoreOptions) {
   const qdrant = opts.qdrant ?? createQdrant(config);
   const dataDir = opts.dataDir === undefined ? resolve('data') : opts.dataDir;
   const store = new Store(qdrant, config);
-  const folders = new FolderService(store, ai);
+  const dirs = new AttachmentDirs(dataDir ?? resolve('data'));
+  const folders = new FolderService(store, ai, dirs);
 
   async function exportMarkdown(folder?: string): Promise<string> {
     const rootPath = folder ? splitPath(folder) : undefined;
@@ -61,6 +64,12 @@ export function createCore(opts: CoreOptions) {
     config,
     log.child({ module: 'pipeline' }),
     rebuildMainFile,
+    dirs,
+  );
+
+  const attachments = new AttachmentService(
+    { store, config, log: log.child({ module: 'attachments' }), dirs },
+    (fn) => prefs.write(fn),
   );
 
   /**
@@ -70,6 +79,7 @@ export function createCore(opts: CoreOptions) {
   const hygiene = new HygieneService(
     { store, folders, ai, config, log: log.child({ module: 'hygiene' }) },
     (fn) => prefs.write(fn),
+    dirs,
   );
 
   const transfer = new TransferService(
@@ -108,6 +118,7 @@ export function createCore(opts: CoreOptions) {
     store,
     folders,
     prefs,
+    attachments,
     hygiene,
     transfer,
     dataDir,

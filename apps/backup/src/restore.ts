@@ -4,6 +4,7 @@
  */
 import { join } from 'node:path';
 import {
+  ATTACHMENTS_DIR,
   createLogger,
   listBackups,
   loadConfigOrExit,
@@ -30,4 +31,9 @@ if (!name) {
 }
 const manifest = await restoreBackup({ config, log, dir: join(BACKUP_ROOT, name) });
 console.log(`Восстановлено из ${name}: ${manifest.collections.map((c) => c.name).join(', ')}.`);
+if (manifest.attachments?.files) {
+  console.log(
+    `Вложения — отдельным шагом: docker compose cp ${join(BACKUP_ROOT, name, ATTACHMENTS_DIR)}/. api:/app/data/attachments`,
+  );
+}
 console.log('Перезапустите api и mcp: docker compose restart api mcp');

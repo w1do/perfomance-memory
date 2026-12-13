@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import type { Constraint, Level, Polarity, Preference, Rationale } from '../../lib/types';
+import { AttachmentSection } from '../attachments/AttachmentSection';
 import { ConstraintEditor } from '../ConstraintEditor';
 import { TARGETS_HINT } from '../../lib/targets';
 import { Field, splitList, splitPath } from '../Field';
@@ -100,6 +101,11 @@ export function PreferenceEditor({ p, onDone }: { p: Preference; onDone: () => v
       <ConstraintEditor value={constraints} onChange={setConstraints} />
       <LevelPicker value={level} onChange={setLevel} />
       <RationaleFields value={why} onChange={(patch) => setWhy({ ...why, ...patch })} />
+      <AttachmentSection
+        preferenceId={p.id}
+        ruleTitle={statement.trim() || p.statement}
+        initial={p.attachments ?? []}
+      />
       <div className="card-foot">
         <button className="btn btn-primary" onClick={save} disabled={busy || !statement.trim()}>
           {busy ? 'Сохраняю…' : 'Сохранить'}

@@ -1,4 +1,5 @@
 import type { AiProvider } from '../ai/provider.js';
+import type { AttachmentDirs } from '../attachments/paths.js';
 import type { Store } from '../qdrant/store.js';
 import { PROJECTS_ROOT, folderNameSchema, type FolderNode, type FolderPayload } from '../types.js';
 import { newFolderPayload } from './payload.js';
@@ -39,6 +40,7 @@ export class FolderService {
   constructor(
     private readonly store: Store,
     private readonly ai: AiProvider,
+    private readonly dirs: AttachmentDirs | null = null,
   ) {}
 
   list(): Promise<FolderPayload[]> {
@@ -198,6 +200,7 @@ export class FolderService {
       );
     }
     await this.store.deletePreferences(prefs.map((p) => p.id));
+    await this.dirs?.removeDirs(prefs.map((p) => p.id));
     await this.store.deleteFolders(nested.map((f) => f.id));
     return { folders: nested.length, preferences: prefs.length };
   }

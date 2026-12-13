@@ -116,3 +116,14 @@ export interface ImportReport {
   /** до 20 сообщений по-русски, без содержимого секретов */
   messages: string[];
 }
+
+/** Ответ экспорта: готовый пакет и оговорка про референсы, которые в пакет не входят. */
+export interface ExportResult {
+  package: SchemaPackage;
+  attachments: {
+    /** правил с картинками среди вошедших в пакет папок */
+    rules: number;
+  };
+  /** текст предупреждения или null, если правил с референсами нет */
+  warning: string | null;
+}

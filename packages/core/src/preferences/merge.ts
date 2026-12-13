@@ -37,6 +37,7 @@ export function mergeRules(
   keep: PreferencePayload,
   others: PreferencePayload[],
   now: string,
+  maxAttachments: number,
 ): PreferencePayload {
   const all = [keep, ...others];
   const level = all.map((p) => p.level).reduce(stricter);
@@ -46,6 +47,15 @@ export function mergeRules(
     all.map((p) => p.constraints),
     10,
   );
+  const attachments = union(
+    all.map((p) => p.attachments),
+    maxAttachments,
+  );
+  const droppedAttachments =
+    all.reduce((sum, p) => sum + p.attachments.length, 0) - attachments.length;
+  const mergeReason = droppedAttachments
+    ? `слито как дубль; референсов сверх лимита не перенесено: ${droppedAttachments}`
+    : 'слито как дубль';
   const merged = new Set([keep.id, ...others.map((o) => o.id)]);
   return {
     ...keep,
@@ -61,6 +71,8 @@ export function mergeRules(
       all.map((p) => p.tags),
       7,
     ),
+    attachments,
+    attachment_count: attachments.length,
     constraints,
     constraint_metrics: constraintMetrics(constraints),
     level,
@@ -69,7 +81,7 @@ export function mergeRules(
       all.map((p) => p.distinct_from),
       1000,
     ).filter((id) => !merged.has(id)),
-    history: [...keep.history, ...others.map((o) => snapshot(o, 'слито как дубль', now))],
+    history: [...keep.history, ...others.map((o) => snapshot(o, mergeReason, now))],
     created_at: all.map((p) => p.created_at).sort()[0] ?? keep.created_at,
     updated_at: now,
   };

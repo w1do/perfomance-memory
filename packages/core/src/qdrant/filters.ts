@@ -54,6 +54,7 @@ export function buildPreferenceFilter(f: PreferenceFilter = {}): QFilter {
   if (levels.length) must.push(matchOne('level', levels));
   if (f.updated_after) must.push({ key: 'updated_at', range: { gt: f.updated_after } });
   if (f.source) must.push({ key: 'source', match: { value: f.source } });
+  if (f.with_attachments) must.push({ key: 'attachment_count', range: { gte: 1 } });
   return { must };
 }
 

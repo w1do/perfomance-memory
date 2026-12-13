@@ -4,7 +4,9 @@
  */
 import { useId, useState } from 'react';
 import { api } from '../lib/api';
+import { attachmentImages } from '../lib/attachments';
 import type { Preference } from '../lib/types';
+import { AttachmentStrip } from './attachments/AttachmentStrip';
 import { Badge, ConstraintList, PathLabel, Tag, formatDate } from './Badges';
 import { Icon } from './Icon';
 import { LEVEL_HINT, LevelBadge } from './Level';
@@ -13,6 +15,7 @@ import { PreferenceHistory } from './preference/PreferenceHistory';
 import { RationaleView } from './preference/Rationale';
 import { useToast } from './Toasts';
 import { Card } from './ui/Card';
+import { Lightbox } from './ui/Lightbox';
 import { Tip } from './ui/Tip';
 
 export const DRAG_PREFERENCE = 'application/x-pm-preference';
@@ -21,8 +24,10 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
   const [editing, setEditing] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [viewer, setViewer] = useState<number | null>(null);
   const historyId = useId();
   const toast = useToast();
+  const attachments = p.attachments ?? [];
 
   const remove = async () => {
     if (!confirm(`Удалить правило «${p.statement}»?`)) return;
@@ -76,6 +81,12 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
           </p>
         )
       )}
+      <AttachmentStrip
+        preferenceId={p.id}
+        attachments={attachments}
+        ruleTitle={p.statement}
+        onOpen={setViewer}
+      />
       <RationaleView r={p} />
       <ConstraintList items={p.constraints} />
       {(p.applies_to.length > 0 || p.tags.length > 0) && (
@@ -99,6 +110,16 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
           )}
         </Tip>
         <PathLabel path={p.folder_path} className="min-w-0 truncate text-caption" />
+        {attachments.length > 0 && (
+          <button
+            type="button"
+            className="pref-card__attachments text-caption"
+            onClick={() => setViewer(0)}
+            aria-label={`Референсы: ${attachments.length}. Открыть просмотр`}
+          >
+            <Icon name="image" /> {attachments.length}
+          </button>
+        )}
         <span className="ml-auto">{formatDate(p.updated_at)}</span>
         {p.history.length > 0 && (
           <button
@@ -113,6 +134,14 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
       </div>
       {p.history.length > 0 && (
         <PreferenceHistory id={historyId} open={showHistory} items={p.history} />
+      )}
+      {viewer !== null && (
+        <Lightbox
+          items={attachmentImages(p.id, attachments, p.statement)}
+          index={viewer}
+          onIndex={setViewer}
+          onClose={() => setViewer(null)}
+        />
       )}
     </Card>
   );

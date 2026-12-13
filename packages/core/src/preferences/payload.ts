@@ -61,6 +61,8 @@ export function buildPayload(args: {
     project: e.project,
     applies_to: e.applies_to,
     tags: e.tags,
+    attachments: [],
+    attachment_count: 0,
     constraints: e.constraints,
     constraint_metrics: constraintMetrics(e.constraints),
     level: e.level,

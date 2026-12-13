@@ -6,6 +6,8 @@ import { useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { resultMessage } from '../lib/saveMessage';
 import type { Enrichment, FolderNode, Preview } from '../lib/types';
+import { uploadAttachments } from '../lib/uploadAttachments';
+import { AttachmentDraftSection } from './attachments/AttachmentDraftSection';
 import { ConstraintEditor } from './ConstraintEditor';
 import { splitList, splitPath } from './Field';
 import { Icon } from './Icon';
@@ -43,6 +45,8 @@ export function PreviewModal({
   const [meta, setMeta] = useState<MetaText>(() => metaOf(preview.enrichment));
   const [similar, setSimilar] = useState(preview.similar_folders);
   const [busy, setBusy] = useState<'save' | 'redo' | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const paths = useMemo(() => flatPaths(folders), [folders]);
   const target = splitPath(meta.path);
   const exists = paths.some((p) => p.toLowerCase() === target.join(' / ').toLowerCase());
@@ -74,12 +78,32 @@ export function PreviewModal({
         project: e.project?.trim() ? e.project : null,
       };
       const result = await api.save({ ...preview, text, enrichment }, source);
+      const created = result.preference;
+      let failed = 0;
+      if (created && files.length > 0) {
+        let done = 0;
+        setProgress({ done, total: files.length });
+        const uploaded = await uploadAttachments(
+          created.id,
+          files.map((file, index) => ({ key: `draft-${index}`, file })),
+          {
+            onSettled: () => {
+              done += 1;
+              setProgress({ done, total: files.length });
+            },
+          },
+        );
+        failed = uploaded.failed;
+      }
       toast(resultMessage(result));
+      if (failed > 0)
+        toast(`Правило сохранено, ${failed} из ${files.length} картинок не загружены`, 'error');
       onClose();
     } catch (err) {
       toast((err as Error).message, 'error');
     } finally {
       setBusy(null);
+      setProgress(null);
     }
   };
 
@@ -130,6 +154,9 @@ export function PreviewModal({
             onChange={(constraints) => setE({ ...e, constraints })}
           />
         </section>
+        <div className="md:col-span-2">
+          <AttachmentDraftSection files={files} onChange={setFiles} progress={progress} />
+        </div>
       </div>
     </Modal>
   );

@@ -20,9 +20,13 @@ export const optionalString = (fallback: string) =>
   trimmed(z.string().optional()).transform((v) => (v ? v : fallback));
 
 export const bool = (fallback: boolean) =>
-  trimmed(z.enum(['true', 'false', '1', '0', 'yes', 'no', '']).optional()).transform((v) =>
-    v === undefined || v === '' ? fallback : ['true', '1', 'yes'].includes(v),
-  );
+  trimmed(
+    z
+      .enum(['true', 'false', '1', '0', 'yes', 'no', ''], {
+        error: 'одно из: true, false, 1, 0, yes, no',
+      })
+      .optional(),
+  ).transform((v) => (v === undefined || v === '' ? fallback : ['true', '1', 'yes'].includes(v)));
 
 export const int = (fallback: number, min: number, max: number) =>
   trimmed(z.string().optional()).pipe(
@@ -30,7 +34,13 @@ export const int = (fallback: number, min: number, max: number) =>
       .string()
       .optional()
       .transform((v) => (v ? Number(v) : fallback))
-      .pipe(z.number().int(`должно быть целым числом`).min(min).max(max)),
+      .pipe(
+        z
+          .number()
+          .int(`должно быть целым числом`)
+          .min(min, `должно быть не меньше ${min}`)
+          .max(max, `должно быть не больше ${max}`),
+      ),
   );
 
 export const num = (fallback: number, min: number, max: number) =>

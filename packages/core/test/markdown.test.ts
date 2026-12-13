@@ -26,6 +26,8 @@ const pref = (over: Partial<PreferencePayload>): PreferencePayload => ({
   project: null,
   applies_to: [],
   tags: [],
+  attachments: [],
+  attachment_count: 0,
   constraints: [],
   constraint_metrics: [],
   level: 'default',

@@ -548,5 +548,15 @@
     "style": "extrude",
     "mask_ready": true,
     "caption": "Объёмный самолётик Telegram — плашка студии в подвале"
+  },
+  {
+    "key": "image",
+    "kind": "icon",
+    "file": "icons/image.svg",
+    "warehousePath": "icons/termicons/SVG/Design/Line/Image Import ou-lc.svg",
+    "set": "termicons-line",
+    "style": "line-black",
+    "mask_ready": true,
+    "caption": "Картинка со стрелкой внутрь — референсы правила и счётчик вложений (плоской «Image» в termicons-line нет, взята Image Import того же набора и стиля)"
   }
 ]

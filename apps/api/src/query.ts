@@ -32,6 +32,7 @@ export const listQuerySchema = filterQuerySchema.extend({
   q: z.string().trim().max(500).optional(),
   limit: z.coerce.number().int().min(1).max(500).optional(),
   cursor: z.string().max(100).optional(),
+  with_attachments: z.enum(['0', '1']).optional(),
 });
 
 export function toFilter(q: z.infer<typeof filterQuerySchema>): PreferenceFilter {

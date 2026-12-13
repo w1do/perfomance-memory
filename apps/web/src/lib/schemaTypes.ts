@@ -68,3 +68,10 @@ export type SchemaPackageFile = { counts: { folders: number; preferences: number
   string,
   unknown
 >;
+
+/** Ответ экспорта: сам пакет (его и скачиваем), число правил с картинками и предупреждение о них. */
+export interface SchemaExportResult {
+  package: SchemaPackageFile;
+  attachments: { rules: number };
+  warning: string | null;
+}

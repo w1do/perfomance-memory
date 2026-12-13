@@ -31,5 +31,11 @@ export async function restoreBackup(args: { config: Config; log: Logger; dir: st
     }
     log.info({ collection: c.name, bytes: c.bytes }, 'collection restored');
   }
+  if (manifest.attachments?.files) {
+    log.warn(
+      { files: manifest.attachments.files, bytes: manifest.attachments.bytes },
+      'attachments live on disk and are restored separately: docker compose cp <копия>/attachments/. api:/app/data/attachments',
+    );
+  }
   return manifest;
 }

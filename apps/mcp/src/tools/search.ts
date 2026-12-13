@@ -2,6 +2,7 @@
 import { z } from 'zod';
 import { formatByFolder, normalizeFolderPath, type Core } from '@preference-memory/core';
 import { csvList, logged, topK, type Server } from './common.js';
+import { ruleImages } from './images.js';
 
 export function registerSearchTool(server: Server, core: Core): void {
   server.addTool({
@@ -31,6 +32,10 @@ export function registerSearchTool(server: Server, core: Core): void {
       applies_to: csvList.optional().describe('Targets, e.g. ["chatgpt"], ["php"]'),
       tags: csvList.optional().describe('Any of these tags'),
       top_k: topK,
+      include_images: z
+        .boolean()
+        .optional()
+        .describe('Attach the reference images of the found rules as image blocks (default false)'),
     }),
     annotations: { readOnlyHint: true, title: 'Search preferences' },
     execute: logged(core, 'get_preferences', async (a) => {
@@ -47,7 +52,12 @@ export function registerSearchTool(server: Server, core: Core): void {
         },
         a.top_k ?? core.config.SEARCH_TOP_K,
       );
-      return { text: formatByFolder(hits.map((h) => h.preference)), count: hits.length };
+      const rules = hits.map((h) => h.preference);
+      const { images, omitted } = a.include_images
+        ? ruleImages(core, rules)
+        : { images: [], omitted: '' };
+      const text = formatByFolder(rules);
+      return { text: omitted ? `${text}\n\n${omitted}` : text, count: hits.length, images };
     }),
   });
 }

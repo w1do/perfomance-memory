@@ -2,6 +2,27 @@ export * from './env.js';
 export * from './logger.js';
 export * from './types.js';
 export * from './core.js';
+export {
+  AttachmentService,
+  type AttachmentDeps,
+  type AttachmentFile,
+  type AttachmentList,
+} from './attachments/service.js';
+export { AttachmentDirs, ATTACHMENTS_DIR } from './attachments/paths.js';
+export {
+  attachmentCaptionSchema,
+  attachmentSchema,
+  AttachmentError,
+} from './attachments/schemas.js';
+export {
+  budgetFrom,
+  selectImages,
+  type ImageBudget,
+  type SelectedImage,
+  type SelectedImages,
+} from './attachments/images.js';
+export type { AttachmentCleanResult, AttachmentHygieneReport } from './attachments/hygiene.js';
+export type { AttachmentUpload } from './attachments/validate.js';
 export type * from './ai/provider.js';
 export { OpenAiProvider } from './ai/openai.js';
 export { FolderService, FolderError, folderEmbeddingText } from './folders/service.js';
@@ -16,7 +37,7 @@ export {
 } from './preferences/service.js';
 export { EnrichmentError, normalizeEnrichment } from './preferences/normalize.js';
 export { embeddingText } from './preferences/payload.js';
-export { buildMarkdown, formatConstraint, levelBadge } from './export/markdown.js';
+export { attachmentsLine, buildMarkdown, formatConstraint, levelBadge } from './export/markdown.js';
 export { MAIN_FILE } from './export/writer.js';
 export { formatByFolder, formatRule, formatTree, rulesCount } from './format/text.js';
 export { buildPreferenceFilter, normalizeFolderPath } from './qdrant/filters.js';
@@ -33,6 +54,7 @@ export {
   exportInputSchema,
   importSelectionSchema,
   type ExportInput,
+  type ExportResult,
   type ImportReport,
   type ImportSelection,
   type SchemaPackage,

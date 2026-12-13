@@ -2,6 +2,28 @@
 import type { Level } from './level.js';
 import type { Constraint, HistoryEntry, Polarity, Source, Enrichment } from './types.js';
 
+export type AttachmentMime = 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
+export type AttachmentExt = 'png' | 'jpg' | 'webp' | 'gif';
+
+/** Метаданные картинки-референса: байты лежат на диске, в payload — только это. */
+export interface Attachment {
+  /** UUID v4, он же имя файла */
+  id: string;
+  mime: AttachmentMime;
+  ext: AttachmentExt;
+  /** байт */
+  size: number;
+  width: number;
+  height: number;
+  /** hex, контроль целостности файла */
+  sha256: string;
+  /** подпись человека, ≤ 200 символов */
+  caption: string | null;
+  /** санитизированное имя файла — только для показа, в путь не попадает */
+  original_name: string;
+  created_at: string;
+}
+
 /** Full payload of a point in the preferences collection. Every field is always present. */
 export interface PreferencePayload {
   id: string;
@@ -13,6 +35,10 @@ export interface PreferencePayload {
   project: string | null;
   applies_to: string[];
   tags: string[];
+  /** референсы правила: порядок = порядок загрузки = порядок выдачи агенту */
+  attachments: Attachment[];
+  /** = attachments.length, integer-индекс для фильтра «только правила с картинками» */
+  attachment_count: number;
   constraints: Constraint[];
   constraint_metrics: string[];
   level: Level;
@@ -67,6 +93,8 @@ export interface PreferenceFilter {
   level?: Level | Level[] | undefined;
   updated_after?: string | undefined;
   source?: Source | undefined;
+  /** только правила с референсами: attachment_count >= 1 */
+  with_attachments?: boolean | undefined;
   include_inactive?: boolean | undefined;
 }
 

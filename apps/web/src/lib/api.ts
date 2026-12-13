@@ -1,4 +1,5 @@
 import type {
+  AttachmentList,
   DuplicateGroup,
   Facets,
   Filters,
@@ -15,7 +16,7 @@ import type {
   ImportPreview,
   ImportReport,
   ImportSelection,
-  SchemaPackageFile,
+  SchemaExportResult,
 } from './schemaTypes';
 
 export class ApiError extends Error {
@@ -32,7 +33,19 @@ export const AUTH_EVENT = 'pm:unauthorized';
 /** Fired after any successful mutation so views refresh. */
 export const CHANGE_EVENT = 'pm:changed';
 
-async function request<T>(method: string, url: string, body?: unknown): Promise<T> {
+export interface RequestOptions {
+  /** не отправлять CHANGE_EVENT — для пакетных вызовов с одним событием в конце */
+  silent?: boolean;
+}
+
+export const notifyChange = () => window.dispatchEvent(new Event(CHANGE_EVENT));
+
+async function request<T>(
+  method: string,
+  url: string,
+  body?: unknown,
+  opts: RequestOptions = {},
+): Promise<T> {
   const init: RequestInit = { method, credentials: 'same-origin', headers: {} };
   if (body instanceof FormData) init.body = body;
   else if (body !== undefined) {
@@ -51,7 +64,7 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
         : `Ошибка ${res.status}`;
     throw new ApiError(message, res.status);
   }
-  if (method !== 'GET') window.dispatchEvent(new Event(CHANGE_EVENT));
+  if (method !== 'GET' && !opts.silent) notifyChange();
   return data as T;
 }
 
@@ -88,6 +101,24 @@ export const api = {
     request<Preference>('PATCH', `/api/preferences/${id}`, patch),
   remove: (id: string) => request<{ ok: true }>('DELETE', `/api/preferences/${id}`),
 
+  uploadAttachments: (id: string, files: File[], caption?: string, opts?: RequestOptions) => {
+    const form = new FormData();
+    for (const file of files) form.append('files', file, file.name);
+    if (caption) form.append('caption', caption);
+    return request<AttachmentList>('POST', `/api/preferences/${id}/attachments`, form, opts);
+  },
+  updateAttachment: (id: string, attId: string, caption: string | null) =>
+    request<AttachmentList>('PATCH', `/api/preferences/${id}/attachments/${attId}`, { caption }),
+  removeAttachment: (id: string, attId: string) =>
+    request<AttachmentList>('DELETE', `/api/preferences/${id}/attachments/${attId}`),
+  attachmentUrl: (id: string, attId: string) => `/api/preferences/${id}/attachments/${attId}`,
+  attachmentsHygiene: () => request<AttachmentsHygiene>('GET', '/api/hygiene/attachments'),
+  cleanAttachments: () =>
+    request<{ removed_files: number; broken_removed: number }>(
+      'POST',
+      '/api/hygiene/attachments/clean',
+    ),
+
   folders: () => request<{ tree: FolderNode[] }>('GET', '/api/folders'),
   createFolder: (name: string, parent_id: string | null) =>
     request<FolderNode>('POST', '/api/folders', { name, parent_id }),
@@ -111,9 +142,15 @@ export const api = {
     request<{ moved: number; folders_removed: number }>('POST', '/api/hygiene/place', { moves }),
   exportMd: (folder?: string) => request<string>('GET', `/api/export.md${qs({ folder })}`),
   exportSchema: (body: ExportRequest) =>
-    request<SchemaPackageFile>('POST', '/api/export/schema', body),
+    request<SchemaExportResult>('POST', '/api/export/schema', body),
   importPreview: (pkg: unknown) =>
     request<ImportPreview>('POST', '/api/import/schema/preview', { package: pkg }),
   importApply: (pkg: unknown, selection: ImportSelection) =>
     request<ImportReport>('POST', '/api/import/schema/apply', { package: pkg, selection }),
 };
+
+export interface AttachmentsHygiene {
+  orphans: string[];
+  broken: { rule_id: string; attachment_id: string }[];
+  total_files: number;
+}

@@ -3,6 +3,14 @@
  * «Распределить» — общие правила заново по папкам (placement.ts).
  * Записи идут через write() сервиса правил — под тем же замком, со счётчиками папок и пересборкой PREFERENCES.md.
  */
+import { rm } from 'node:fs/promises';
+import {
+  attachmentsReport,
+  cleanAttachmentHygiene,
+  type AttachmentCleanResult,
+  type AttachmentHygieneReport,
+} from '../attachments/hygiene.js';
+import { adoptAttachmentFiles, type AttachmentDirs } from '../attachments/paths.js';
 import { buildPreferenceFilter } from '../qdrant/filters.js';
 import { bm25Document } from '../text/bm25.js';
 import type { PreferencePayload } from '../types.js';
@@ -25,6 +33,7 @@ export class HygieneService {
   constructor(
     private readonly deps: PrefDeps,
     private readonly write: Write,
+    private readonly dirs: AttachmentDirs | null = null,
   ) {}
 
   duplicates = () => findDuplicates(this.deps);
@@ -50,12 +59,44 @@ export class HygieneService {
       const ids = [...new Set(remove)].filter((id) => id !== keep);
       if (!ids.length) throw new PreferenceError('Нечего сливать', 400);
       const [target, ...others] = await this.load([keep, ...ids]);
-      const merged = mergeRules(target as PreferencePayload, others, new Date().toISOString());
+      const merged = mergeRules(
+        target as PreferencePayload,
+        others,
+        new Date().toISOString(),
+        this.deps.config.ATTACH_MAX_PER_RULE,
+      );
+      const kept = new Set(merged.attachments.map((a) => a.id));
+      const dropped = [target as PreferencePayload, ...others]
+        .flatMap((p) => p.attachments)
+        .filter((a) => !kept.has(a.id));
+      if (this.dirs) await adoptAttachmentFiles(this.dirs, keep, ids, merged.attachments);
       await upsertWithVectors(this.deps, merged);
       await this.deps.store.deletePreferences(ids);
+      const dirs = this.dirs;
+      if (dirs) {
+        await dirs.removeDirs(ids);
+        await Promise.all(dropped.map((a) => rm(dirs.filePath(keep, a), { force: true })));
+      }
+      if (dropped.length) {
+        this.deps.log.warn({ keep, dropped: dropped.length }, 'attachments dropped on merge');
+      }
       this.deps.log.info({ keep, merged: ids.length }, 'duplicates merged');
       return merged;
     });
+  }
+
+  /** Вложения: осиротевшие файлы и битые ссылки отчётом, удаление — отдельным действием. */
+  attachments(): Promise<AttachmentHygieneReport> {
+    if (!this.dirs) return Promise.resolve({ orphans: [], broken: [], total_files: 0 });
+    return attachmentsReport({ store: this.deps.store, dirs: this.dirs });
+  }
+
+  cleanAttachments(): Promise<AttachmentCleanResult> {
+    if (!this.dirs) return Promise.resolve({ removed_files: 0, broken_removed: 0 });
+    const dirs = this.dirs;
+    return this.write(() =>
+      cleanAttachmentHygiene({ store: this.deps.store, dirs, log: this.deps.log }),
+    );
   }
 
   /** «Не дубли»: правила группы запоминают друг друга и больше не предлагаются к слиянию. */

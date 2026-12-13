@@ -29,6 +29,26 @@ export interface HistoryEntry {
   reason: string | null;
 }
 
+/** Референс-картинка правила: байты лежат на сервере, здесь только метаданные. */
+export interface Attachment {
+  id: string;
+  mime: 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif';
+  ext: 'png' | 'jpg' | 'webp' | 'gif';
+  size: number;
+  width: number;
+  height: number;
+  sha256: string;
+  caption: string | null;
+  original_name: string;
+  created_at: string;
+}
+
+/** Ответ всех четырёх маршрутов вложений: список целиком после изменения. */
+export interface AttachmentList {
+  attachments: Attachment[];
+  attachment_count: number;
+}
+
 export interface Preference extends Rationale {
   id: string;
   statement: string;
@@ -39,6 +59,8 @@ export interface Preference extends Rationale {
   project: string | null;
   applies_to: string[];
   tags: string[];
+  attachments: Attachment[];
+  attachment_count: number;
   constraints: Constraint[];
   constraint_metrics: string[];
   level: Level;

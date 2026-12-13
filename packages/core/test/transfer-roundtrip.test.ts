@@ -35,7 +35,7 @@ describe('schema round-trip: export → import', () => {
   });
 
   it('exports without ids, vectors or service fields', async () => {
-    const pkg = await source.core.transfer.export(EXPORT_ALL);
+    const { package: pkg } = await source.core.transfer.export(EXPORT_ALL);
     const json = JSON.stringify(pkg);
     const rules = await source.core.store.allPreferences(buildPreferenceFilter({}));
     const folders = await source.core.folders.list();
@@ -44,11 +44,12 @@ describe('schema round-trip: export → import', () => {
     expect(json).not.toContain('"source"');
     expect(json).not.toContain('distinct_from');
     expect(json).not.toContain('folder_id');
+    expect(json).not.toContain('"attachments"');
     expect(pkg.counts.preferences).toBe(3);
   });
 
   it('previews an empty target without duplicates', async () => {
-    const pkg = JSON.parse(JSON.stringify(await source.core.transfer.export(EXPORT_ALL)));
+    const pkg = JSON.parse(JSON.stringify((await source.core.transfer.export(EXPORT_ALL)).package));
     const preview = await target.core.transfer.preview(pkg);
     expect(preview.counts.rules).toBe(3);
     expect(preview.counts.duplicates).toBe(0);
@@ -56,7 +57,7 @@ describe('schema round-trip: export → import', () => {
   });
 
   it('applies the package to an empty target and keeps the metadata', async () => {
-    const pkg = JSON.parse(JSON.stringify(await source.core.transfer.export(EXPORT_ALL)));
+    const pkg = JSON.parse(JSON.stringify((await source.core.transfer.export(EXPORT_ALL)).package));
     const sourceFolders = await source.core.folders.list();
     const report = await target.core.transfer.apply(pkg, { all: true, folders: [] });
     expect(report.rules_created).toBe(3);
@@ -68,6 +69,7 @@ describe('schema round-trip: export → import', () => {
 
     const rules = await target.core.store.allPreferences(buildPreferenceFilter({}));
     const sourceRules = await source.core.store.allPreferences(buildPreferenceFilter({}));
+    expect(rules.every((r) => r.attachments.length === 0 && r.attachment_count === 0)).toBe(true);
     expect(rules.every((r) => r.source === 'import')).toBe(true);
     expect(rules.some((r) => sourceRules.some((s) => s.id === r.id))).toBe(false);
     const code = rules.find((r) => r.statement === 'Файлы длиннее 100 строк');
@@ -91,7 +93,7 @@ describe('schema round-trip: export → import', () => {
   });
 
   it('does not add anything when the same file is applied again', async () => {
-    const pkg = JSON.parse(JSON.stringify(await source.core.transfer.export(EXPORT_ALL)));
+    const pkg = JSON.parse(JSON.stringify((await source.core.transfer.export(EXPORT_ALL)).package));
     const before = (await target.core.folders.list()).length;
     const report = await target.core.transfer.apply(pkg, { all: true, folders: [] });
     expect(report.rules_created).toBe(0);
@@ -103,7 +105,7 @@ describe('schema round-trip: export → import', () => {
 
   it('exports a subtree with its ancestors and only its rules', async () => {
     const code = (await source.core.folders.list()).find((f) => f.name === 'Код');
-    const pkg = await source.core.transfer.export({
+    const { package: pkg } = await source.core.transfer.export({
       ...EXPORT_ALL,
       all: false,
       folder_ids: [code?.id ?? ''],

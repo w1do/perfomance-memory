@@ -16,6 +16,8 @@ describe('Qdrant schema after startup', () => {
       expect(schema[spec.field]?.data_type, spec.field).toBe(indexTypeName(spec.schema));
     }
     expect(Object.keys(schema).sort()).toEqual(PREFERENCE_INDEXES.map((s) => s.field).sort());
+    expect(PREFERENCE_INDEXES).toContainEqual({ field: 'attachment_count', schema: 'integer' });
+    expect(schema.attachment_count?.data_type).toBe('integer');
     const folders = await core.qdrant.getCollection(config.QDRANT_FOLDERS_COLLECTION);
     const fschema = folders.payload_schema as Record<string, { data_type: string }>;
     for (const spec of FOLDER_INDEXES) {

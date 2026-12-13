@@ -2,7 +2,7 @@
 import type { PrefDeps } from '../preferences/deps.js';
 import { applyImport, type Write } from './apply.js';
 import { buildSchemaPackage } from './export.js';
-import type { ExportInput, ImportReport, ImportSelection, SchemaPackage } from './format.js';
+import type { ExportInput, ExportResult, ImportReport, ImportSelection } from './format.js';
 import { previewImport, type ImportPreview } from './preview.js';
 
 export class TransferService {
@@ -11,7 +11,7 @@ export class TransferService {
     private readonly write: Write,
   ) {}
 
-  export(input: ExportInput): Promise<SchemaPackage> {
+  export(input: ExportInput): Promise<ExportResult> {
     return buildSchemaPackage(this.deps, input);
   }
 

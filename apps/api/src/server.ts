@@ -4,6 +4,7 @@ import Fastify, { type FastifyBaseLogger, type FastifyInstance } from 'fastify';
 import type { Core } from '@preference-memory/core';
 import { registerAuth } from './auth.js';
 import { errorHandler } from './errors.js';
+import { attachmentRoutes } from './routes/attachments.js';
 import { folderRoutes } from './routes/folders.js';
 import { hygieneRoutes } from './routes/hygiene.js';
 import { metaRoutes, type MetaOptions } from './routes/meta.js';
@@ -26,6 +27,7 @@ export async function buildServer(core: Core, opts: MetaOptions): Promise<Fastif
   metaRoutes(app, core, opts);
   transcribeRoutes(app, core);
   preferenceRoutes(app, core);
+  attachmentRoutes(app, core);
   folderRoutes(app, core);
   hygieneRoutes(app, core);
   transferRoutes(app, core);

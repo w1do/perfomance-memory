@@ -1,0 +1,240 @@
+/* Референсы: полоса миниатюр в карточке, плитки редактора и превью, зона добавления, Lightbox.
+   Только токены frost-01 (tokens*.css, tokens-fx.css); тач-цели — не меньше 44 px. */
+@layer components {
+  .attachment-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .attachment-strip__cell {
+    position: relative;
+    display: block;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+  }
+  .attachment-strip__cell img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .attachment-strip__more {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: var(--text-body);
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-surface-2) 84%, var(--color-surface));
+  }
+  .pref-card__attachments {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 2px 6px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: transparent;
+    color: var(--color-muted);
+  }
+  .pref-card__attachments:hover {
+    background: var(--color-surface-2);
+    color: var(--color-text);
+  }
+  @media (pointer: coarse) {
+    .pref-card__attachments {
+      min-height: 44px;
+      padding-inline: 12px;
+    }
+    .attachment-picker .btn,
+    .lightbox .btn-icon {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
+
+  .attachment-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    border-radius: var(--radius-md);
+  }
+  .attachment-section[data-drop='active'] {
+    outline: 1px dashed var(--color-accent);
+    outline-offset: 4px;
+  }
+  .attachment-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: var(--space-sm);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .attachment-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-inline-size: 0;
+  }
+  .attachment-tile__frame {
+    position: relative;
+    aspect-ratio: 1;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface-2);
+  }
+  .attachment-tile[data-status='error'] .attachment-tile__frame {
+    border-color: var(--color-danger);
+  }
+  .attachment-tile__frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .attachment-tile__open {
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .attachment-tile__icon {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--text-h3);
+    color: var(--color-muted);
+  }
+  .attachment-tile__remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 36px;
+    height: 36px;
+    background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  }
+  @media (pointer: coarse) {
+    .attachment-tile__remove {
+      width: 44px;
+      height: 44px;
+    }
+  }
+  .attachment-tile__state {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 2px 6px;
+    font-size: var(--text-caption);
+    font-weight: 600;
+    text-align: center;
+    color: var(--color-text);
+    background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  }
+  .attachment-tile__caption {
+    padding: 6px 8px;
+    font-size: var(--text-caption);
+  }
+  .attachment-tile__label {
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+    overflow-wrap: anywhere;
+  }
+  .attachment-tile__error {
+    font-size: var(--text-caption);
+    color: var(--color-danger);
+  }
+
+  .attachment-picker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: var(--space-sm);
+    border: 1px dashed var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
+  }
+  .attachment-picker__hint {
+    flex: 1 1 100%;
+    margin: 0;
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+  }
+
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-lightbox);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-sm);
+    background: var(--backdrop);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+  }
+  .lightbox__panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+    width: min(1100px, 100%);
+    max-height: calc(100dvh - 2 * var(--space-sm));
+    padding: var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-lg);
+    outline: none;
+  }
+  .lightbox__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+  }
+  .lightbox__count {
+    font-family: var(--font-mono);
+    font-size: var(--text-caption);
+    color: var(--color-text-secondary);
+  }
+  .lightbox__stage {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: 0;
+  }
+  .lightbox__image {
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: calc(100dvh - 200px);
+    margin-inline: auto;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+  }
+  .lightbox__caption {
+    margin: 0;
+    font-size: var(--text-caption);
+    text-align: center;
+    color: var(--color-text-secondary);
+  }
+  .lightbox__nav {
+    width: 44px;
+    height: 44px;
+  }
+  .lightbox__arrow--back {
+    transform: rotate(180deg);
+  }
+}

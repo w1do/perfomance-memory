@@ -5,6 +5,7 @@
  * Логика вынесена: save.ts (конвейер), draft.ts (черновик), conflict.ts, query.ts, schemas.ts.
  */
 import type { AiProvider } from '../ai/provider.js';
+import type { AttachmentDirs } from '../attachments/paths.js';
 import type { Config } from '../env.js';
 import { FolderError, type FolderService } from '../folders/service.js';
 import type { Logger } from '../logger.js';
@@ -50,6 +51,7 @@ export class PreferenceService {
     config: Config,
     log: Logger,
     onChange: () => Promise<void>,
+    private readonly dirs: AttachmentDirs | null = null,
   ) {
     this.deps = { store, folders, ai, config, log };
     this.refresh = new CoalescedRefresh(async () => {
@@ -117,6 +119,7 @@ export class PreferenceService {
     return this.write(async () => {
       await this.get(id);
       await this.deps.store.deletePreferences([id]);
+      await this.dirs?.removeDirs([id]);
     });
   }
 

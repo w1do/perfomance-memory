@@ -155,6 +155,8 @@ describe('enrichment normalisation and metadata', () => {
         'project',
         'applies_to',
         'tags',
+        'attachments',
+        'attachment_count',
         'constraints',
         'constraint_metrics',
         'level',

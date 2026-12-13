@@ -25,6 +25,7 @@ export function ExportModal({ tree, onClose }: { tree: FolderNode[]; onClose: ()
   const [all, setAll] = useState(true);
   const [checked, setChecked] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState(false);
+  const [warning, setWarning] = useState<string | null>(null);
 
   const toggle = (key: string) =>
     setChecked((prev) => {
@@ -37,16 +38,17 @@ export function ExportModal({ tree, onClose }: { tree: FolderNode[]; onClose: ()
   const submit = async () => {
     setBusy(true);
     try {
-      const pkg = await api.exportSchema({
+      const result = await api.exportSchema({
         all,
         folder_ids: all ? [] : [...checked],
         name: name.trim(),
         author: author.trim() || null,
         description: description.trim() || null,
       });
-      downloadJson(pkg, schemaFileName(name));
-      toast(`Скачан файл: правил ${pkg.counts.preferences}`);
-      onClose();
+      downloadJson(result.package, schemaFileName(name));
+      toast(`Скачан файл: правил ${result.package.counts.preferences}`);
+      setWarning(result.warning);
+      if (!result.warning) onClose();
     } catch (err) {
       toast(err instanceof Error ? err.message : 'Не удалось экспортировать', 'error');
     } finally {
@@ -74,6 +76,14 @@ export function ExportModal({ tree, onClose }: { tree: FolderNode[]; onClose: ()
       }
     >
       <div className="flex flex-col gap-md">
+        {warning && (
+          <p
+            className="m-0 rounded-card border border-border bg-surface-2 p-sm text-caption text-text-2"
+            role="status"
+          >
+            {warning}
+          </p>
+        )}
         <Field label="Название">
           <input
             className="input"

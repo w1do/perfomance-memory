@@ -35,7 +35,10 @@ export function preferenceRoutes(app: FastifyInstance, core: Core): void {
 
   app.get('/api/preferences', async (req) => {
     const q = listQuerySchema.parse(req.query);
-    return core.prefs.list(toFilter(q), { q: q.q, limit: q.limit, cursor: q.cursor });
+    return core.prefs.list(
+      { ...toFilter(q), with_attachments: q.with_attachments === '1' },
+      { q: q.q, limit: q.limit, cursor: q.cursor },
+    );
   });
 
   app.get('/api/preferences/:id', async (req) => {

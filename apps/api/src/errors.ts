@@ -1,15 +1,29 @@
 import type { FastifyError, FastifyReply, FastifyRequest } from 'fastify';
 import { ZodError } from 'zod';
-import { EnrichmentError, FolderError, PreferenceError } from '@preference-memory/core';
+import {
+  AttachmentError,
+  EnrichmentError,
+  FolderError,
+  PreferenceError,
+} from '@preference-memory/core';
 
 /** Maps domain errors to HTTP. Messages are user-facing (Russian); internals never leak. */
 export function errorHandler(err: FastifyError | Error, req: FastifyRequest, reply: FastifyReply) {
   if (err instanceof ZodError) {
     const issue = err.issues[0];
+    if (issue?.code === 'unrecognized_keys') {
+      return reply
+        .status(400)
+        .send({ error: `Поле «${issue.keys.join('», «')}» здесь не меняется` });
+    }
     const field = issue?.path.join('.') || 'запрос';
     return reply.status(400).send({ error: `Неверное поле «${field}»: ${issue?.message ?? ''}` });
   }
-  if (err instanceof FolderError || err instanceof PreferenceError) {
+  if (
+    err instanceof FolderError ||
+    err instanceof PreferenceError ||
+    err instanceof AttachmentError
+  ) {
     return reply.status(err.status).send({ error: err.message });
   }
   if (err instanceof EnrichmentError) {

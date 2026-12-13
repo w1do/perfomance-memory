@@ -15,6 +15,26 @@ function byImportance(a: PreferencePayload, b: PreferencePayload): number {
   return b.strength - a.strength || b.updated_at.localeCompare(a.updated_at);
 }
 
+const CAPTION_LIMIT = 40;
+
+function shortCaption(caption: string): string {
+  return caption.length > CAPTION_LIMIT ? `${caption.slice(0, CAPTION_LIMIT)}…` : caption;
+}
+
+/**
+ * Строка референсов правила: число, полные id вложений (для get_preference_images) и подписи. У правила без
+ * картинок строки нет — текст остаётся прежним.
+ */
+export function attachmentsLine(
+  p: Pick<PreferencePayload, 'id' | 'attachments' | 'attachment_count'>,
+): string | null {
+  if (p.attachment_count < 1 || !p.attachments.length) return null;
+  const items = p.attachments.map(
+    (a) => `${a.id}(${a.caption ? `«${shortCaption(a.caption)}»` : 'без подписи'})`,
+  );
+  return `референсы: ${p.attachments.length} — ${items.join(', ')} — картинки: get_preference_images(${p.id})`;
+}
+
 function renderPreference(p: PreferencePayload): string[] {
   const lines = [`- ${p.statement} · ${levelBadge(p.level)}`];
   if (p.details) lines.push(`  ${p.details}`);
@@ -26,6 +46,8 @@ function renderPreference(p: PreferencePayload): string[] {
       `  Ограничения: ${p.constraints.map((c) => `\`${formatConstraint(c)}\``).join(', ')}`,
     );
   }
+  const refs = attachmentsLine(p);
+  if (refs) lines.push(`  ${refs}`);
   const meta: string[] = [];
   if (p.applies_to.length) meta.push(`относится к: \`${p.applies_to.join('`, `')}\``);
   if (p.tags.length) meta.push(`теги: \`${p.tags.join('`, `')}\``);

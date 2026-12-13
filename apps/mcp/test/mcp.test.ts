@@ -11,8 +11,20 @@ import { FakeAi } from '../../../packages/core/test/fake-ai.js';
 import { testConfig } from '../../../packages/core/test/helpers.js';
 import { buildMcpServer } from '../src/server.js';
 
-type Text = { content: { type: string; text: string }[] };
-const text = (r: unknown) => (r as Text).content.map((c) => c.text).join('\n');
+interface Block {
+  type: string;
+  text?: string;
+  data?: string;
+  mimeType?: string;
+}
+
+const blocks = (r: unknown) => (r as { content: Block[] }).content;
+const text = (r: unknown) =>
+  blocks(r)
+    .filter((c) => c.type === 'text')
+    .map((c) => c.text)
+    .join('\n');
+const images = (r: unknown) => blocks(r).filter((c) => c.type === 'image');
 
 async function makeCore(env: Record<string, string> = {}) {
   const config = testConfig({ SEED_DEMO: 'true', ...env });
@@ -68,6 +80,7 @@ describe('MCP tools over the in-memory transport', () => {
       'add_preference',
       'get_context_for_task',
       'get_folder',
+      'get_preference_images',
       'get_preferences',
       'get_project',
       'list_folders',
@@ -82,12 +95,12 @@ describe('MCP tools over the in-memory transport', () => {
   });
 
   it('get_context_for_task: domain filter + constraints', async () => {
-    const out = text(
-      await client.callTool({
-        name: 'get_context_for_task',
-        arguments: { task: 'напиши PHP-сервис' },
-      }),
-    );
+    const result = await client.callTool({
+      name: 'get_context_for_task',
+      arguments: { task: 'напиши PHP-сервис' },
+    });
+    const out = text(result);
+    expect(images(result)).toHaveLength(0);
     expect(out).toContain('domains: programming');
     expect(out).toContain('# Жёсткие ограничения');
     expect(out).toContain('`function_lines <= 40 lines`');
@@ -225,7 +238,8 @@ describe('MCP_ALLOW_WRITE=false', () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name)).not.toContain('add_preference');
     expect(tools.map((t) => t.name)).not.toContain('redistribute_rules');
-    expect(tools).toHaveLength(6);
+    expect(tools.map((t) => t.name)).toContain('get_preference_images');
+    expect(tools).toHaveLength(7);
     await client.close();
   });
 });
@@ -298,7 +312,7 @@ describe('HTTP transport with MCP_TOKEN', () => {
         }),
       );
       const { tools } = await client.listTools();
-      expect(tools.length).toBe(8);
+      expect(tools.length).toBe(9);
       await client.close();
     } finally {
       await server.stop();
