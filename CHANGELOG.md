@@ -2,6 +2,46 @@
 
 Все заметные изменения проекта. Формат — по датам, внутри: Добавлено / Изменено / Исправлено.
 
+## 2026-12-12 — референсы-картинки к правилам
+
+### Добавлено
+- Референсы к правилу: картинки-образцы («hero как у Airbnb», «карусель с крупными карточками») прикрепляются к
+  карточке и приходят агенту блоками `image`. Файлы — на диске в
+  `data/attachments/<preference_id>/<attachment_id>.<ext>`, в payload Qdrant — метаданные `attachments[]` и
+  `attachment_count` (`packages/core/src/attachments/*`, `payloadTypes.ts`,
+  `qdrant/{payloadDefaults,schema,filters}.ts`). Формат определяется по магическим байтам: PNG, JPEG, WebP, GIF;
+  SVG запрещён.
+- REST: `POST/GET/PATCH/DELETE /api/preferences/:id/attachments[/:attId]`, фильтр `with_attachments=1` в списке
+  правил, `GET /api/hygiene/attachments` и `POST /api/hygiene/attachments/clean`
+  (`apps/api/src/routes/attachments.ts`, `routes/preferences.ts`, `routes/hygiene.ts`). Бинарный ответ — с
+  `nosniff`, `CSP: sandbox` и `Cache-Control: private, … immutable`.
+- MCP: `get_context_for_task` отдаёт картинки по умолчанию (`include_images: true`), у `get_preferences`,
+  `get_folder` и `get_project` тот же параметр по умолчанию выключен; новый read-only инструмент
+  `get_preference_images` доступен всегда, в том числе при `MCP_ALLOW_WRITE=false`
+  (`apps/mcp/src/tools/{common,context,folders,search,images}.ts`).
+- Web: полоса миниатюр и счётчик в карточке, Lightbox, секция «Референсы» в редакторе и в превью создания, приём
+  файлов перетаскиванием и вставкой из буфера, уменьшение картинки в браузере до 1600 px
+  (`apps/web/src/components/attachments/*`, `components/ui/Lightbox.tsx`, `PreferenceCard.tsx`,
+  `preference/PreferenceEditor.tsx`, `PreviewModal.tsx`, `lib/api.ts`, `lib/types.ts`).
+- Переменные `.env`: `ATTACH_MAX_PER_RULE` (8), `ATTACH_MAX_MB` (5), `MCP_IMAGES_ENABLED` (true), `MCP_MAX_IMAGES` (6),
+  `MCP_MAX_IMAGES_MB` (6).
+- Бэкап забирает `data/attachments` рядом со снимками Qdrant, в манифесте копии — блок `attachments`; файлы
+  восстанавливаются вторым шагом (`docs/operations.md`).
+- `scripts/push-dump.sh` переносит вложения на сервер тем же прогоном: заменяет `data/attachments` в volume `data`
+  сервиса `api`, отдаёт файлы пользователю `node`, а без вложений в копии шаг пропускает.
+- Навык `preference-memory`: `get_preference_images`, `include_images` и правило «перед вёрсткой смотри референсы
+  карточки».
+
+### Изменено
+- Текст правила (в MCP и в `PREFERENCES.md`) у правил с картинками получает строку `референсы: N — … — картинки:
+  get_preference_images(<rule_id>)`; у правил без картинок текст прежний.
+- Слияние дублей переносит вложения в оставшееся правило, а сверх `ATTACH_MAX_PER_RULE` отбрасывает с записью в
+  `history`; удаление правила и папки с правилами убирает каталог вложений.
+- Экспорт схемы отвечает `{ package, attachments: { rules } }` и предупреждает, что картинки в пакет не входят;
+  формат пакета прежний, импорт вложений не создаёт.
+- Документация: `.env.example`, `docs/configuration.md`, `docs/reference.md`, `docs/how-it-works.md`,
+  `docs/operations.md`, `docs/frontend.md`, `docs/connect.md`, `CLAUDE.md`.
+
 ## 2026-10-13 — параллельное обучение без зависаний
 
 ### Изменено

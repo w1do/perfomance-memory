@@ -1,13 +1,15 @@
 # Инструменты MCP-сервера `preferences`
 
 Транспорт — Streamable HTTP, путь `/mcp`, авторизация `Authorization: Bearer <MCP_TOKEN>` (без неё — `401`).
-Все ответы — текст, сгруппированный по папкам, на языке правил.
+Все ответы — текст, сгруппированный по папкам, на языке правил. У правил с картинками-референсами к тексту
+добавляются блоки `image`; перед каждой картинкой идёт текстовая метка.
 
 ## Содержание
 - [get_context_for_task](#get_context_for_task) — главный, в начале задачи
 - [get_preferences](#get_preferences) — поиск с фильтрами
 - [get_folder](#get_folder), [list_folders](#list_folders) — дерево и папки
 - [list_projects](#list_projects), [get_project](#get_project) — проекты
+- [get_preference_images](#get_preference_images) — картинки-референсы правила
 - [add_preference](#add_preference) — сохранить новое
 - [redistribute_rules](#redistribute_rules) — заново разложить общие правила по папкам
 - [Ресурсы и промпт](#ресурсы-и-промпт)
@@ -15,7 +17,7 @@
 
 ## get_context_for_task
 
-`{ task: string, applies_to?: string[], top_k?: number }`
+`{ task: string, applies_to?: string[], top_k?: number, include_images?: boolean }`
 
 Сервис определяет по задаче домены (programming, devops, ai_assistants, …) и проект (только если он назван в `task`;
 тогда отдаются **все** правила проекта и **все** общие правила, которые он наследует по своим меткам, темам
@@ -46,18 +48,27 @@
 Если строки «domains» нет («все области»), подходящих доменов не нашлось — возвращаются просто самые близкие по
 смыслу правила.
 
+**Картинки-референсы.** `include_images` по умолчанию `true`: после текста приходят картинки правил блоками
+`{"type": "image", "data": …, "mimeType": …}`, перед каждой — метка `Референс 2 из 3 к правилу <rule_id>
+«<заголовок>»: <подпись | без подписи>`. Порядок: правила в порядке ранжирования, внутри правила — порядок загрузки.
+Бюджет ответа — `MCP_MAX_IMAGES` картинок и `MCP_MAX_IMAGES_MB` мегабайт; что не влезло, перечислено в конце текста
+строкой «Не приложено по лимиту: N — запросите get_preference_images(<rule_id>)». `include_images: false` — только
+текст (строка референсов в правилах остаётся). При `MCP_IMAGES_ENABLED=false` картинок нет ни в одном инструменте.
+
 ## get_preferences
 
 `{ query: string, folder?: string, domain?: string, project?: string, polarity?: "like"|"dislike",
-level?: "hard"|"default"|"taste", applies_to?: string[], tags?: string[], top_k?: number }`
+level?: "hard"|"default"|"taste", applies_to?: string[], tags?: string[], top_k?: number, include_images?: boolean }`
 
 Сначала фильтр по метаданным, потом ранжирование (dense + BM25, RRF). `folder` — путь через `/`, включает вложенные
-папки (`"Программирование"` найдёт и `Программирование/Код/Не люблю`).
+папки (`"Программирование"` найдёт и `Программирование/Код/Не люблю`). Картинки — только при `include_images: true`
+(по умолчанию их нет), бюджеты те же, что у `get_context_for_task`.
 
 ## get_folder
 
-`{ path: string, cursor?: string, limit?: number }` — папка, её подпапки со счётчиками и правила постранично.
-Если в конце ответа есть `next_cursor: …`, вызови снова с `cursor`.
+`{ path: string, cursor?: string, limit?: number, include_images?: boolean }` — папка, её подпапки со счётчиками и
+правила постранично. Если в конце ответа есть `next_cursor: …`, вызови снова с `cursor`. Картинки — только при
+`include_images: true`.
 
 ## list_folders
 
@@ -69,7 +80,29 @@ level?: "hard"|"default"|"taste", applies_to?: string[], tags?: string[], top_k?
 
 ## get_project
 
-`{ name: string, cursor?: string }` — все правила проекта по папкам.
+`{ name: string, cursor?: string, include_images?: boolean }` — все правила проекта по папкам. Картинки — только при
+`include_images: true`.
+
+## get_preference_images
+
+`{ rule_id: string, image_ids?: string[], max_images?: number }` — картинки-референсы одного правила: read-only,
+доступен всегда, в том числе при `MCP_ALLOW_WRITE=false`. Метки и блоки `image` в порядке вложений; `image_ids`
+ограничивает выбор конкретными вложениями, `max_images` по умолчанию равен `MCP_MAX_IMAGES` и сверху ограничен им же,
+суммарный размер — `MCP_MAX_IMAGES_MB`.
+
+```
+Референс 1 из 2 к правилу 7f8c05e8-… «Hero на всю ширину»: hero, тёмный фон
+[блок image: image/png, 1680×900]
+Референс 2 из 2 к правилу 7f8c05e8-… «Hero на всю ширину»: без подписи
+[блок image: image/webp, 1200×800]
+```
+
+Ответы без картинок: «У правила нет референсов» — вложений нет; «Правило <id> не найдено» — такого правила нет;
+«картинка недоступна: <attachment_id>» — файл пропал с диска или не читается, остальные картинки приходят как
+обычно; «Выдача картинок выключена (MCP_IMAGES_ENABLED=false)» — выдача выключена аварийным выключателем.
+
+Бери этот инструмент, когда правило описывает внешний вид (вёрстка, дизайн, стиль) и в тексте есть строка
+`референсы: …`: по картинкам-образцам верстают, по словам — угадывают.
 
 ## add_preference
 
@@ -118,8 +151,13 @@ example_bad?: string }` — тот же конвейер, что в интерф
   <пояснение>
   почему: <причина со слов пользователя>             ← только если есть
   так: <пример> / не так: <пример>                   ← только если есть
+  референсы: 2 — <id>(«hero»), <id>(«карусель») — картинки: get_preference_images(<rule_id>)   ← только если есть
   applies_to: <кому> · project: <проект> · id: <uuid>
 ```
+
+`референсы` — картинки-образцы правила: число, идентификаторы вложений (их можно передать в `image_ids`) и подписи,
+усечённые до 40 символов; без подписи — «без подписи». Строка есть только у правил с картинками; она же попадает в
+`PREFERENCES.md` и в ресурсы `preferences://main`, `preferences://folder/{path}`.
 
 `applies_to` — к кому или чему относится правило, в любой сфере (`claude_code`, `php`, `спиннинг`, `дети`…).
 Правило без `applies_to` — общее: относится к любой задаче своей области.
