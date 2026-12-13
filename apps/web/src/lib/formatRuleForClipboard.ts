@@ -14,10 +14,27 @@ function constraintText(c: Constraint): string {
     .join(' ');
 }
 
+function descriptionText(p: Preference): string | null {
+  const details = p.details?.trim();
+  if (details) return details;
+  const raw = p.raw_text.trim();
+  return raw && raw !== p.statement.trim() ? raw : null;
+}
+
+function tagsText(tags: string[]): string | null {
+  const marks = tags
+    .map((t) => t.trim())
+    .filter((t) => t !== '')
+    .map((t) => (t.startsWith('#') ? t : `#${t}`));
+  return marks.length > 0 ? `Теги: ${marks.join(', ')}` : null;
+}
+
 function referenceLine(attachments: Attachment[]): string | null {
-  if (attachments.length < 2) return null;
-  const rest = attachments.slice(1).map((a, index) => a.caption?.trim() || `референс ${index + 2}`);
-  return `Ещё референсы: ${rest.length} — ${rest.join('; ')}`;
+  if (attachments.length === 0) return null;
+  const only = attachments[0]?.caption?.trim();
+  if (attachments.length === 1) return `Референс: ${only || 'без подписи'}`;
+  const captions = attachments.map((a, index) => a.caption?.trim() || `референс ${index + 1}`);
+  return `Референсы: ${captions.length} — ${captions.join('; ')}`;
 }
 
 export function ruleMarkdown(p: Preference): string {
@@ -26,8 +43,8 @@ export function ruleMarkdown(p: Preference): string {
     `${POLARITY_LABEL[p.polarity]} · ${LEVEL_LABEL[p.level]}`,
   ];
 
-  const details = p.details?.trim();
-  if (details) blocks.push(details);
+  const description = descriptionText(p);
+  if (description) blocks.push(description);
 
   const project = p.project?.trim() ?? '';
   const facts = [
@@ -35,6 +52,7 @@ export function ruleMarkdown(p: Preference): string {
       ? `Ограничения: ${p.constraints.map(constraintText).join('; ')}`
       : null,
     p.applies_to.length > 0 ? `Область: ${p.applies_to.join(', ')}` : null,
+    tagsText(p.tags),
     project ? `Проект: ${project}` : null,
     p.folder_path.length > 0 ? `Папка: ${p.folder_path.join(' / ')}` : null,
   ].filter((line): line is string => line !== null);

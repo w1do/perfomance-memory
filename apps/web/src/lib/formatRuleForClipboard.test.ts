@@ -51,11 +51,13 @@ const rule: Preference = {
 const minimal: Preference = {
   ...rule,
   statement: 'Короткие ответы',
+  raw_text: 'Короткие ответы',
   details: null,
   polarity: 'like',
   level: 'default',
   project: null,
   applies_to: [],
+  tags: [],
   constraints: [],
   constraint_metrics: [],
   folder_path: [],
@@ -71,7 +73,7 @@ describe('ruleMarkdown: текст правила для буфера обмен
         'Правило: Длинные файлы читать тяжело',
         'не люблю · жёстко',
         'Файл длиннее сотни строк уже не удержать в голове целиком.',
-        'Ограничения: lines <= 100 строк\nОбласть: code, react\nПроект: preference-memory\nПапка: Программирование / Код',
+        'Ограничения: lines <= 100 строк\nОбласть: code, react\nТеги: #files\nПроект: preference-memory\nПапка: Программирование / Код',
         'Почему: Навигация по длинному файлу съедает время на каждой правке.',
         'Так: Модуль на 80 строк с одной ответственностью.',
         'Не так: Файл на 900 строк, где всё сразу.',
@@ -83,7 +85,35 @@ describe('ruleMarkdown: текст правила для буфера обмен
     expect(ruleMarkdown(minimal)).toBe('Правило: Короткие ответы\n\nлюблю · по умолчанию');
   });
 
-  it('перечисляет подписи остальных референсов последней строкой', () => {
+  it('берёт видимое на карточке описание из raw_text, когда details пуст', () => {
+    const raw =
+      'Сетка из трёх колонок с gap 12px, карточки одинаковой высоты, на узких экранах одна колонка.';
+    const fromRaw: Preference = {
+      ...minimal,
+      statement: 'Сетка 3 колонки с gap 12px',
+      raw_text: raw,
+      details: null,
+      tags: ['astro', 'feature-карточки'],
+      applies_to: ['astro'],
+      project: 'frontends/ui',
+      folder_path: ['Frontends', 'ui', 'Люблю'],
+      attachments: [attachment('a1', 'скриншот сетки')],
+      attachment_count: 1,
+    };
+    const text = ruleMarkdown(fromRaw);
+    expect(text).toContain(raw);
+    expect(text).toContain('Теги: #astro, #feature-карточки');
+    expect(text).toContain('Референс: скриншот сетки');
+    expect(text.split('\n\n').at(2)).toBe(raw);
+  });
+
+  it('предпочитает details исходной фразе', () => {
+    const text = ruleMarkdown(rule);
+    expect(text).toContain('Файл длиннее сотни строк уже не удержать в голове целиком.');
+    expect(text).not.toContain('терпеть не могу длинные файлы');
+  });
+
+  it('перечисляет подписи референсов последней строкой', () => {
     const withImages: Preference = {
       ...rule,
       attachments: [
@@ -94,8 +124,24 @@ describe('ruleMarkdown: текст правила для буфера обмен
       attachment_count: 3,
     };
     expect(ruleMarkdown(withImages).split('\n\n').at(-1)).toBe(
-      'Ещё референсы: 2 — референс 2; таблица с зеброй',
+      'Референсы: 3 — карусель с крупными карточками; референс 2; таблица с зеброй',
     );
+  });
+
+  it('пишет один референс с подписью и без неё', () => {
+    const one = {
+      ...minimal,
+      attachments: [attachment('a1', 'скриншот сетки')],
+      attachment_count: 1,
+    };
+    expect(ruleMarkdown(one).split('\n\n').at(-1)).toBe('Референс: скриншот сетки');
+
+    const noCaption = {
+      ...minimal,
+      attachments: [attachment('a1', null)],
+      attachment_count: 1,
+    };
+    expect(ruleMarkdown(noCaption).split('\n\n').at(-1)).toBe('Референс: без подписи');
   });
 
   it('выводит только «Почему», если примеров нет', () => {
