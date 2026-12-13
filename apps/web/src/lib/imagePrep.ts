@@ -11,6 +11,7 @@ import {
 } from './attachments';
 
 const UNREADABLE = 'Не удалось прочитать картинку';
+const ENCODE_FAILED = 'Браузер не смог перекодировать картинку';
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -21,13 +22,12 @@ function loadImage(url: string): Promise<HTMLImageElement> {
   });
 }
 
-function encode(canvas: HTMLCanvasElement): Promise<Blob> {
+function encode(canvas: HTMLCanvasElement, type: string, quality?: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
     canvas.toBlob(
-      (blob) =>
-        blob ? resolve(blob) : reject(new Error('Браузер не смог перекодировать картинку')),
-      'image/webp',
-      0.9,
+      (blob) => (blob ? resolve(blob) : reject(new Error(ENCODE_FAILED))),
+      type,
+      quality,
     );
   });
 }
@@ -57,13 +57,31 @@ export async function prepareImage(file: File): Promise<File> {
     if (!ctx) throw new Error(UNREADABLE);
     ctx.drawImage(image, 0, 0, width, height);
 
-    const blob = await encode(canvas);
+    const blob = await encode(canvas, 'image/webp', 0.9);
     if (blob.size > ATTACH_MAX_BYTES)
       throw new Error(`Даже после сжатия файл больше ${ATTACH_MAX_MB} МБ`);
     return new File([blob], webpName(file.name), {
       type: blob.type,
       lastModified: file.lastModified,
     });
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+export async function pngBlobFromImage(blob: Blob, mime: string): Promise<Blob> {
+  if (mime === 'image/png') return blob;
+
+  const url = URL.createObjectURL(blob);
+  try {
+    const image = await loadImage(url);
+    const canvas = document.createElement('canvas');
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error(UNREADABLE);
+    ctx.drawImage(image, 0, 0);
+    return await encode(canvas, 'image/png');
   } finally {
     URL.revokeObjectURL(url);
   }

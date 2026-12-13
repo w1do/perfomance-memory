@@ -1,15 +1,5 @@
 [
   {
-    "key": "copy",
-    "kind": "icon",
-    "tried": [
-      "search: \"copy duplicate\"",
-      "search: \"Copy\"",
-      "get: termicons UI copy / duplicate / clipboard / files / file copy / file copy ou-lc / copy sq-fr",
-      "get: universal UI Copy"
-    ]
-  },
-  {
     "key": "fish",
     "kind": "icon",
     "tried": [

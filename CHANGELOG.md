@@ -2,6 +2,27 @@
 
 Все заметные изменения проекта. Формат — по датам, внутри: Добавлено / Изменено / Исправлено.
 
+## 2026-12-13 — копирование правила с референсом
+
+### Добавлено
+- Кнопка «Скопировать правило» на карточке: одним `ClipboardItem` в буфер уходят текст правила и первая
+  картинка-референс, вставка в ChatGPT, Claude.ai и Telegram приходит парой. Текст собирает
+  `apps/web/src/lib/formatRuleForClipboard.ts` (`ruleMarkdown`): «Правило: …», «люблю · жёстко», пояснение,
+  ограничения, область, проект, папка, блоки «Почему:», «Так:», «Не так:» и подписи остальных референсов; пустые
+  поля не выводятся. Исходы и фолбэки —
+  `lib/clipboardRule.ts` с внедряемыми портами, PNG-перекодирование — `pngBlobFromImage` в `lib/imagePrep.ts`,
+  состояние загрузки и тосты — `hooks/useCopyRule.ts`, третья `btn-icon` в `pref-card__actions`
+  (`components/PreferenceCard.tsx`).
+- В Lightbox (`components/ui/Lightbox.tsx`) кнопка «Скопировать это изображение»: в буфер уходит только текущая
+  картинка как PNG, без текста.
+- Web-тесты: `apps/web/vitest.config.ts`, скрипт `test` в `apps/web/package.json`, тесты шаблона текста и сценариев
+  копирования (`apps/web/src/lib/formatRuleForClipboard.test.ts`, `lib/clipboardRule.test.ts`).
+
+### Изменено
+- Текстовый фолбэк буфера вынесен из `hooks/useClipboard.ts` в `lib/clipboardText.ts`; поведение `useClipboard`,
+  `McpConnectBar` и `McpHeaderChip` не изменилось.
+- Документация: `docs/frontend.md` — раздел про копирование правила и референса.
+
 ## 2026-12-12 — референсы-картинки к правилам
 
 ### Добавлено

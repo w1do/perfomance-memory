@@ -3,6 +3,7 @@
  * «почему» и «так / не так» — если есть; уровень/путь/дата — одной тихой строкой; действия на hover; перетаскивание на папку; редактор и история — preference/*.
  */
 import { useId, useState } from 'react';
+import { useCopyRule } from '../hooks/useCopyRule';
 import { api } from '../lib/api';
 import { attachmentImages } from '../lib/attachments';
 import type { Preference } from '../lib/types';
@@ -27,6 +28,7 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
   const [viewer, setViewer] = useState<number | null>(null);
   const historyId = useId();
   const toast = useToast();
+  const { copy, busy: copying } = useCopyRule(p);
   const attachments = p.attachments ?? [];
 
   const remove = async () => {
@@ -61,6 +63,20 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
       <div className="flex items-start gap-2">
         <h3 className="min-w-0 flex-1 text-lead font-semibold break-words">{p.statement}</h3>
         <span className="pref-card__actions -mt-1 -mr-2 flex shrink-0">
+          <button
+            className="btn-icon"
+            onClick={copy}
+            disabled={copying}
+            aria-busy={copying}
+            aria-label="Скопировать правило"
+            title={
+              attachments.length > 0
+                ? 'Правило и первый референс — в буфер обмена'
+                : 'Правило — в буфер обмена'
+            }
+          >
+            <Icon name="copy" />
+          </button>
           <button className="btn-icon" onClick={() => setEditing(true)} aria-label="Редактировать">
             <Icon name="pencil" />
           </button>

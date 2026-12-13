@@ -3,10 +3,12 @@
  * стрелки ←/→, Esc, кнопки с aria-label, фокус-ловушка и возврат фокуса на миниатюру.
  * Внутри модального окна превью не открывается — вложенных модалок нет (D12).
  */
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { LightboxImage } from '../../lib/attachments';
+import { copyImage } from '../../lib/clipboardRule';
 import { Icon } from '../Icon';
+import { useToast } from '../Toasts';
 
 const FOCUSABLE = 'button:not(:disabled), a[href], [tabindex]:not([tabindex="-1"])';
 
@@ -44,6 +46,22 @@ export function Lightbox({
   const panel = useRef<HTMLDivElement>(null);
   const total = items.length;
   const current = items[index] ?? items[0];
+  const toast = useToast();
+  const [copying, setCopying] = useState(false);
+
+  const copyPicture = useCallback(async () => {
+    if (!current || copying) return;
+    setCopying(true);
+    try {
+      const ok = await copyImage(current.src);
+      toast(
+        ok ? 'Изображение скопировано' : 'Не удалось скопировать изображение',
+        ok ? 'success' : 'error',
+      );
+    } finally {
+      setCopying(false);
+    }
+  }, [copying, current, toast]);
 
   const step = useCallback(
     (delta: number) => {
@@ -110,14 +128,27 @@ export function Lightbox({
           <span className="lightbox__count" aria-live="polite">
             {index + 1} / {total}
           </span>
-          <button
-            type="button"
-            className="btn-icon"
-            onClick={onClose}
-            aria-label="Закрыть просмотр"
-          >
-            <Icon name="close" />
-          </button>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              className="btn-icon"
+              onClick={copyPicture}
+              disabled={copying}
+              aria-busy={copying}
+              aria-label="Скопировать это изображение"
+              title="Скопировать это изображение"
+            >
+              <Icon name="copy" />
+            </button>
+            <button
+              type="button"
+              className="btn-icon"
+              onClick={onClose}
+              aria-label="Закрыть просмотр"
+            >
+              <Icon name="close" />
+            </button>
+          </div>
         </div>
         <div className="lightbox__stage">
           {total > 1 && (

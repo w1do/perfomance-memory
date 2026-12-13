@@ -558,5 +558,15 @@
     "style": "line-black",
     "mask_ready": true,
     "caption": "Картинка со стрелкой внутрь — референсы правила и счётчик вложений (плоской «Image» в termicons-line нет, взята Image Import того же набора и стиля)"
+  },
+  {
+    "key": "copy",
+    "kind": "icon",
+    "file": "icons/copy.svg",
+    "warehousePath": "icons/universal/SVG/Line/User Interface/Content Copy.svg",
+    "set": "universal-line",
+    "style": "line-black",
+    "mask_ready": true,
+    "caption": "Копировать — два наложенных листа (в termicons-line нет, взята из universal-line того же стиля)"
   }
 ]
