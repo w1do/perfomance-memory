@@ -33,6 +33,9 @@ export function errorHandler(err: FastifyError | Error, req: FastifyRequest, rep
   if (fe.statusCode && fe.statusCode < 500) {
     return reply.status(fe.statusCode).send({ error: fe.message });
   }
-  req.log.error({ err: { message: err.message, name: err.name } }, 'request failed');
+  req.log.error(
+    { err, method: req.method, route: req.routeOptions?.url ?? null },
+    'request failed',
+  );
   return reply.status(502).send({ error: 'Внутренняя ошибка сервиса. Подробности — в логах api.' });
 }

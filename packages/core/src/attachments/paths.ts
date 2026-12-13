@@ -69,6 +69,28 @@ export async function fileExists(path: string): Promise<boolean> {
   );
 }
 
+const FS_REASON: Record<string, string> = {
+  EACCES: 'нет прав на запись',
+  EPERM: 'нет прав на запись',
+  EROFS: 'каталог доступен только для чтения',
+  ENOSPC: 'на томе кончилось место',
+  EDQUOT: 'исчерпана квота тома',
+  ENOENT: 'каталог вложений не найден',
+};
+
+/**
+ * Сбой файловой системы при работе с вложениями → внятная ошибка вместо 500: код ОС остаётся в логе,
+ * пользователь видит, что проверить. Имена файлов и данные правила в текст не попадают.
+ */
+export function attachmentFsError(err: unknown): AttachmentError | null {
+  const code = (err as { code?: unknown } | null)?.code;
+  if (typeof code !== 'string' || !(code in FS_REASON)) return null;
+  return new AttachmentError(
+    `Не удалось сохранить референс: ${FS_REASON[code]}. Проверьте права на каталог вложений (том data).`,
+    507,
+  );
+}
+
 export class AttachmentDirs {
   constructor(readonly dataDir: string) {}
 
@@ -95,7 +117,11 @@ export class AttachmentDirs {
 
   async ensureDir(preferenceId: string): Promise<string> {
     const dir = this.preferenceDir(preferenceId);
-    await mkdir(dir, { recursive: true });
+    try {
+      await mkdir(dir, { recursive: true });
+    } catch (err) {
+      throw attachmentFsError(err) ?? err;
+    }
     return dir;
   }
 

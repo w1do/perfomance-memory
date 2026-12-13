@@ -42,6 +42,13 @@
 - Документация: `.env.example`, `docs/configuration.md`, `docs/reference.md`, `docs/how-it-works.md`,
   `docs/operations.md`, `docs/frontend.md`, `docs/connect.md`, `CLAUDE.md`.
 
+### Исправлено
+- Правка правила со старым payload больше не отвечает 502: `asPreference` приводит `tags`, `applies_to`,
+  `constraints`, `constraint_metrics`, `history`, `folder_path` и `folder_ancestors` к `[]`. Сбой каталога
+  вложений отвечает `AttachmentError` 507 с причиной по коду ОС (EACCES, EROFS, ENOSPC) вместо общей ошибки, а
+  api при 5xx логирует `err`, `method` и `route` (`qdrant/payloadDefaults.ts`,
+  `attachments/{paths,schemas,service}.ts`, `apps/api/src/errors.ts`).
+
 ## 2026-10-13 — параллельное обучение без зависаний
 
 ### Изменено

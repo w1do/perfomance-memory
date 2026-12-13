@@ -4,7 +4,8 @@ import { z } from 'zod';
 export class AttachmentError extends Error {
   constructor(
     message: string,
-    readonly status: 400 | 404 | 413 | 415 | 422,
+    /** 507 — каталог вложений недоступен: нет прав, только для чтения, кончилось место */
+    readonly status: 400 | 404 | 413 | 415 | 422 | 507,
   ) {
     super(message);
     this.name = 'AttachmentError';

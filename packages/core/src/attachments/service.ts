@@ -9,7 +9,7 @@ import type { Logger } from '../logger.js';
 import { Mutex } from '../preferences/mutex.js';
 import type { Store } from '../qdrant/store.js';
 import type { Attachment, PreferencePayload } from '../types.js';
-import { AttachmentDirs, fileExists } from './paths.js';
+import { AttachmentDirs, attachmentFsError, fileExists } from './paths.js';
 import { AttachmentError } from './schemas.js';
 import { parseCaption, validateUpload, type AttachmentUpload } from './validate.js';
 
@@ -109,10 +109,17 @@ export class AttachmentService {
         }
         return await this.save(rule, [...rule.attachments, ...items.map((i) => i.attachment)]);
       } catch (err) {
+        const failure = attachmentFsError(err);
+        if (failure) {
+          this.deps.log.error(
+            { code: (err as { code?: unknown }).code, rule_id: preferenceId },
+            'attachment write failed: attachments dir is not writable',
+          );
+        }
         await Promise.all(
           [...written, ...temps].map((path) => rm(path, { force: true }).catch(() => undefined)),
         );
-        throw err;
+        throw failure ?? err;
       }
     });
   }

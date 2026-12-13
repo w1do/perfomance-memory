@@ -3,6 +3,7 @@ import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { selectImages } from '../src/attachments/images.js';
+import { attachmentFsError } from '../src/attachments/paths.js';
 import { AttachmentError } from '../src/attachments/schemas.js';
 import type { Core } from '../src/core.js';
 import { attachmentsLine } from '../src/export/markdown.js';
@@ -10,7 +11,7 @@ import { MAIN_FILE } from '../src/export/writer.js';
 import { formatRule } from '../src/format/text.js';
 import { asPreference } from '../src/qdrant/payloadDefaults.js';
 import { PREFERENCE_INDEXES } from '../src/qdrant/schema.js';
-import type { Attachment, PreferencePayload } from '../src/types.js';
+import { LIKE_FOLDER, type Attachment, type PreferencePayload } from '../src/types.js';
 import type { FakeAi } from './fake-ai.js';
 import { testCore } from './helpers.js';
 
@@ -375,6 +376,55 @@ describe('attachments: disk, payload and lifecycle', () => {
 
     await core.rebuildMainFile();
     expect(readFileSync(join(dataDir, MAIN_FILE), 'utf8')).toContain(edited.statement);
+  });
+
+  it('reads and edits a rule whose payload has no arrays (tags, applies_to, constraints, history, path)', async () => {
+    const id = await fresh('refs no arrays');
+    await core.qdrant.deletePayload(core.config.QDRANT_COLLECTION, {
+      wait: true,
+      points: [id],
+      keys: [
+        'tags',
+        'applies_to',
+        'constraints',
+        'constraint_metrics',
+        'history',
+        'folder_path',
+        'folder_ancestors',
+      ],
+    });
+
+    const stored = await core.prefs.get(id);
+    expect(stored.tags).toEqual([]);
+    expect(stored.applies_to).toEqual([]);
+    expect(stored.constraints).toEqual([]);
+    expect(stored.constraint_metrics).toEqual([]);
+    expect(stored.history).toEqual([]);
+    expect(stored.folder_path).toEqual([]);
+
+    // до дефолтов asPreference здесь был TypeError и 502 на PATCH: [...old.tags], old.history, path.length
+    const edited = await core.prefs.update(id, { statement: 'Правка правила без массивов' });
+    expect(edited.statement).toBe('Правка правила без массивов');
+    expect(edited.tags).toEqual([]);
+    expect(edited.applies_to).toEqual([]);
+    expect(edited.folder_path).toEqual([LIKE_FOLDER]);
+    expect(edited.history).toHaveLength(1);
+    expect(edited.history[0]?.statement).toBe('Правило refs no arrays');
+  });
+
+  it('explains a filesystem failure of the attachments dir instead of a bare 500', () => {
+    const denied = attachmentFsError(Object.assign(new Error('EACCES'), { code: 'EACCES' }));
+    expect(denied).toBeInstanceOf(AttachmentError);
+    expect(denied?.status).toBe(507);
+    expect(denied?.message).toContain('нет прав на запись');
+    expect(denied?.message).not.toContain('/');
+    expect(attachmentFsError(Object.assign(new Error('x'), { code: 'ENOSPC' }))?.message).toContain(
+      'кончилось место',
+    );
+    expect(attachmentFsError(Object.assign(new Error('x'), { code: 'EROFS' }))?.status).toBe(507);
+    expect(attachmentFsError(Object.assign(new Error('x'), { code: 'ENOENT' }))?.status).toBe(507);
+    expect(attachmentFsError(new Error('вложение не найдено'))).toBeNull();
+    expect(attachmentFsError(null)).toBeNull();
   });
 
   it('selects images under the count and size budgets', () => {
