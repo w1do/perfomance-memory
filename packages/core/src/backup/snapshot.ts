@@ -107,7 +107,7 @@ export async function createBackup(args: {
 
   const manifest: BackupManifest = {
     created_at: new Date().toISOString(),
-    embed_model: config.OPENAI_EMBED_MODEL,
+    embed_model: config.EMBED_MODEL,
     embed_dim: config.EMBED_DIM,
     schema_version: SCHEMA_VERSION,
     collections,

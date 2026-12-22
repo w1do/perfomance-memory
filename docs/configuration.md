@@ -9,7 +9,10 @@
 | `OPENAI_BASE_URL` | `https://api.openai.com/v1` | Адрес API. Для совместимых провайдеров — с `/v1` в конце (например, `https://polza.ai/api/v1`) |
 | `OPENAI_STT_MODEL` | `whisper-1` | Распознавание речи |
 | `OPENAI_LLM_MODEL` | `gpt-5.5` | Обогащение фразы, решение о конфликте, определение контекста задачи (строго JSON по json_schema) |
-| `OPENAI_EMBED_MODEL` | `text-embedding-3-small` | Эмбеддинги; смена модели → автоматическая переиндексация |
+| `OPENAI_EMBED_MODEL` | `text-embedding-3-small` | Эмбеддинги, если не задан `EMBED_MODEL`; смена модели → автоматическая переиндексация |
+| `EMBED_BASE_URL` | `OPENAI_BASE_URL` | Адрес API эмбеддингов; пусто — берётся `OPENAI_BASE_URL` |
+| `EMBED_API_KEY` | `OPENAI_API_KEY` | Ключ API эмбеддингов; пусто — берётся `OPENAI_API_KEY` |
+| `EMBED_MODEL` | `OPENAI_EMBED_MODEL` | Модель эмбеддингов; пусто — берётся `OPENAI_EMBED_MODEL`; смена модели → автоматическая переиндексация |
 | `EMBED_DIM` | `1536` | Размерность векторов; смена → автоматическая переиндексация |
 | `STT_LANGUAGE` | `ru` | Язык распознавания |
 | `MCP_TOKEN` | — (обязательно, ≥ 16 символов) | Bearer-токен, с которым агенты ходят в `/mcp` |
@@ -45,6 +48,12 @@
 
 Секреты (ключи, токены, пароль) не попадают в логи, ответы API и фронтенд. Контейнер `web` (nginx) `.env` не
 получает вовсе.
+
+Эмбеддинги можно вынести на отдельный OpenAI-совместимый провайдер, оставив `OPENAI_*` для STT и LLM. Пример
+локальной Ollama на хосте: `EMBED_BASE_URL=http://host.docker.internal:11434/v1`, `EMBED_API_KEY=ollama`,
+`EMBED_MODEL=qwen3-embedding:8b`, `EMBED_DIM=1536` (Qwen3-Embedding усекает нативный вектор 4096 через MRL).
+Ollama должна слушать интерфейс docker-сети (`OLLAMA_HOST=0.0.0.0:11434`); сервисам `api`, `mcp`, `backup` в
+`docker-compose.yml` задан `extra_hosts: host.docker.internal:host-gateway`.
 
 > Комментарий в `.env` пишите на отдельной строке: docker compose читает `KEY=   # комментарий` как значение
 > `# комментарий`. Сервис такие значения считает пустыми.

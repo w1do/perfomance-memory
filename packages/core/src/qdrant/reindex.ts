@@ -97,5 +97,5 @@ export async function reindexAll(
   }
   await writeStoredConfig(qdrant, config);
   await rm(backupFile, { force: true });
-  log.info({ total, model: config.OPENAI_EMBED_MODEL, dim: config.EMBED_DIM }, 'reindex finished');
+  log.info({ total, model: config.EMBED_MODEL, dim: config.EMBED_DIM }, 'reindex finished');
 }

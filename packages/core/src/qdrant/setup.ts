@@ -82,7 +82,7 @@ export async function writeStoredConfig(qdrant: QdrantClient, config: Config): P
     await qdrant.createCollection(meta, { vectors: { size: 1, distance: 'Dot' } });
   }
   const payload: StoredEmbeddingConfig = {
-    embed_model: config.OPENAI_EMBED_MODEL,
+    embed_model: config.EMBED_MODEL,
     embed_dim: config.EMBED_DIM,
     schema_version: SCHEMA_VERSION,
     updated_at: new Date().toISOString(),
@@ -122,13 +122,13 @@ export async function ensureSchema(
         .map((c) => denseSize(qdrant, c)),
     );
     const dimMismatch = sizes.some((s) => s !== config.EMBED_DIM);
-    const modelMismatch = stored !== null && stored.embed_model !== config.OPENAI_EMBED_MODEL;
+    const modelMismatch = stored !== null && stored.embed_model !== config.EMBED_MODEL;
     if (dimMismatch || modelMismatch) {
       log.warn(
         {
           stored_model: stored?.embed_model ?? null,
           stored_dim: stored?.embed_dim ?? sizes[0] ?? null,
-          model: config.OPENAI_EMBED_MODEL,
+          model: config.EMBED_MODEL,
           dim: config.EMBED_DIM,
         },
         'embedding config changed in .env — reindex required',

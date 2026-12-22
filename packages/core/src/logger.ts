@@ -20,6 +20,7 @@ export function createLogger(level: string, name: string): Logger {
         '*.password',
         '*.token',
         'OPENAI_API_KEY',
+        'EMBED_API_KEY',
         'MCP_TOKEN',
         'ADMIN_PASSWORD',
         'QDRANT_API_KEY',

@@ -51,7 +51,7 @@ export function metaRoutes(app: FastifyInstance, core: Core, opts: MetaOptions):
       models: {
         stt: c.OPENAI_STT_MODEL,
         llm: c.OPENAI_LLM_MODEL,
-        embed: c.OPENAI_EMBED_MODEL,
+        embed: c.EMBED_MODEL,
         embed_dim: c.EMBED_DIM,
         stt_language: c.STT_LANGUAGE,
       },

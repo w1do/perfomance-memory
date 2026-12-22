@@ -12,10 +12,7 @@ import { qdrantHeaders } from './snapshot.js';
 export async function restoreBackup(args: { config: Config; log: Logger; dir: string }) {
   const { config, log, dir } = args;
   const manifest = await readManifest(dir);
-  if (
-    manifest.embed_dim !== config.EMBED_DIM ||
-    manifest.embed_model !== config.OPENAI_EMBED_MODEL
-  ) {
+  if (manifest.embed_dim !== config.EMBED_DIM || manifest.embed_model !== config.EMBED_MODEL) {
     log.warn(
       { backup: { model: manifest.embed_model, dim: manifest.embed_dim } },
       'backup was made with another embedding config — api will reindex on next start',

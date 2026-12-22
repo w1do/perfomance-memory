@@ -30,6 +30,7 @@ interface JsonSchemaFormat {
 
 export class OpenAiProvider implements AiProvider {
   private readonly client: OpenAI;
+  private readonly embedClient: OpenAI;
 
   constructor(
     private readonly config: Config,
@@ -38,6 +39,13 @@ export class OpenAiProvider implements AiProvider {
     this.client = new OpenAI({
       apiKey: config.OPENAI_API_KEY,
       baseURL: config.OPENAI_BASE_URL,
+      maxRetries: 2,
+      timeout: 120_000,
+    });
+    // Embeddings may live on another provider (e.g. local Ollama) while STT/LLM stay on OpenAI.
+    this.embedClient = new OpenAI({
+      apiKey: config.EMBED_API_KEY,
+      baseURL: config.EMBED_BASE_URL,
       maxRetries: 2,
       timeout: 120_000,
     });
@@ -130,11 +138,13 @@ export class OpenAiProvider implements AiProvider {
   async embed(texts: string[]): Promise<number[][]> {
     if (texts.length === 0) return [];
     const started = Date.now();
-    const model = this.config.OPENAI_EMBED_MODEL;
-    const res = await this.client.embeddings.create({
+    const model = this.config.EMBED_MODEL;
+    const res = await this.embedClient.embeddings.create({
       model,
       input: texts,
-      ...(model.includes('text-embedding-3') ? { dimensions: this.config.EMBED_DIM } : {}),
+      // text-embedding-3 and Qwen3-Embedding (MRL) accept an output size; Qwen truncates 4096 → EMBED_DIM.
+      // Legacy ada-002 has a fixed size and rejects the parameter.
+      ...(supportsDimensions(model) ? { dimensions: this.config.EMBED_DIM } : {}),
     });
     const vectors = [...res.data].sort((a, b) => a.index - b.index).map((d) => d.embedding);
     const dim = vectors[0]?.length ?? 0;
@@ -146,4 +156,8 @@ export class OpenAiProvider implements AiProvider {
     this.log.debug({ op: 'embed', ms: Date.now() - started, n: texts.length }, 'embedded');
     return vectors;
   }
+}
+
+function supportsDimensions(model: string): boolean {
+  return model.includes('text-embedding-3') || /qwen/i.test(model);
 }

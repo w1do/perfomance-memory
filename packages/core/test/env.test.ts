@@ -19,6 +19,39 @@ describe('env validation', () => {
     expect(c.PUBLIC_URL).toBe('http://localhost:3000');
   });
 
+  it('embedding provider falls back to OPENAI_* and can be overridden', () => {
+    const fallback = loadConfig({
+      ...base,
+      OPENAI_BASE_URL: 'https://polza.ai/api/v1',
+      OPENAI_EMBED_MODEL: 'openai/text-embedding-3-small',
+    });
+    expect(fallback.EMBED_BASE_URL).toBe('https://polza.ai/api/v1');
+    expect(fallback.EMBED_API_KEY).toBe('sk-test');
+    expect(fallback.EMBED_MODEL).toBe('openai/text-embedding-3-small');
+
+    const custom = loadConfig({
+      ...base,
+      OPENAI_BASE_URL: 'https://polza.ai/api/v1',
+      OPENAI_EMBED_MODEL: 'openai/text-embedding-3-small',
+      EMBED_BASE_URL: 'http://host.docker.internal:11434/v1',
+      EMBED_API_KEY: 'ollama',
+      EMBED_MODEL: 'qwen3-embedding:8b',
+    });
+    expect(custom).toMatchObject({
+      EMBED_BASE_URL: 'http://host.docker.internal:11434/v1',
+      EMBED_API_KEY: 'ollama',
+      EMBED_MODEL: 'qwen3-embedding:8b',
+      OPENAI_BASE_URL: 'https://polza.ai/api/v1',
+      OPENAI_EMBED_MODEL: 'openai/text-embedding-3-small',
+    });
+  });
+
+  it('rejects an invalid EMBED_BASE_URL', () => {
+    expect(() => loadConfig({ ...base, EMBED_BASE_URL: 'not a url' })).toThrow(
+      /EMBED_BASE_URL — должно быть адресом/,
+    );
+  });
+
   it('empty OPENAI_API_KEY → clear one-line error naming the variable', () => {
     expect(() => loadConfig({ ...base, OPENAI_API_KEY: '' })).toThrow(EnvError);
     try {

@@ -10,12 +10,21 @@ import {
   url,
 } from './envFields.js';
 
-export const envSchema = z.object({
+const envObject = z.object({
   OPENAI_API_KEY: required('ключ OpenAI API'),
   OPENAI_BASE_URL: url('https://api.openai.com/v1'),
   OPENAI_STT_MODEL: optionalString('whisper-1'),
   OPENAI_LLM_MODEL: optionalString('gpt-5.5'),
   OPENAI_EMBED_MODEL: optionalString('text-embedding-3-small'),
+  EMBED_BASE_URL: optionalString('')
+    .pipe(z.union([z.literal(''), z.url({ error: 'должно быть адресом вида http(s)://…' })]))
+    .describe('OpenAI-compatible embeddings endpoint; empty falls back to OPENAI_BASE_URL'),
+  EMBED_API_KEY: optionalString('').describe(
+    'API key for the embeddings endpoint; empty falls back to OPENAI_API_KEY',
+  ),
+  EMBED_MODEL: optionalString('').describe(
+    'Embeddings model; empty falls back to OPENAI_EMBED_MODEL',
+  ),
   EMBED_DIM: int(1536, 8, 8192),
   STT_LANGUAGE: optionalString('ru'),
 
@@ -74,6 +83,14 @@ export const envSchema = z.object({
     }),
   ),
 });
+
+/** Resolves the embedding provider: EMBED_* win, otherwise the OpenAI settings apply. */
+export const envSchema = envObject.transform((c) => ({
+  ...c,
+  EMBED_BASE_URL: c.EMBED_BASE_URL || c.OPENAI_BASE_URL,
+  EMBED_API_KEY: c.EMBED_API_KEY || c.OPENAI_API_KEY,
+  EMBED_MODEL: c.EMBED_MODEL || c.OPENAI_EMBED_MODEL,
+}));
 
 export type Config = z.infer<typeof envSchema>;
 

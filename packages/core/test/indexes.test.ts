@@ -50,7 +50,7 @@ describe('Qdrant schema after startup', () => {
     });
     const saved = await core.prefs.save({ text: 'люблю рыбалку', source: 'text' });
 
-    const config2 = { ...config, EMBED_DIM: 32, OPENAI_EMBED_MODEL: 'text-embedding-3-large' };
+    const config2 = { ...config, EMBED_DIM: 32, EMBED_MODEL: 'text-embedding-3-large' };
     const core2 = createCore({
       config: config2,
       log: createLogger('silent', 't'),
