@@ -52,6 +52,50 @@ describe('env validation', () => {
     );
   });
 
+  it('llm provider falls back to OPENAI_* and can be overridden', () => {
+    const fallback = loadConfig({
+      ...base,
+      OPENAI_BASE_URL: 'https://polza.ai/api/v1',
+      OPENAI_LLM_MODEL: 'openai/gpt-4o-mini-2024-07-18',
+    });
+    expect(fallback.LLM_BASE_URL).toBe('https://polza.ai/api/v1');
+    expect(fallback.LLM_API_KEY).toBe('sk-test');
+    expect(fallback.LLM_MODEL).toBe('openai/gpt-4o-mini-2024-07-18');
+
+    const custom = loadConfig({
+      ...base,
+      OPENAI_BASE_URL: 'https://polza.ai/api/v1',
+      LLM_BASE_URL: 'http://host.docker.internal:18500/v1',
+      LLM_API_KEY: 'strata-key',
+      LLM_MODEL: 'qwen4-35b-a3b-gsq-rco-iq3_xxs-abliterated',
+    });
+    expect(custom).toMatchObject({
+      LLM_BASE_URL: 'http://host.docker.internal:18500/v1',
+      LLM_API_KEY: 'strata-key',
+      LLM_MODEL: 'qwen4-35b-a3b-gsq-rco-iq3_xxs-abliterated',
+      OPENAI_BASE_URL: 'https://polza.ai/api/v1',
+    });
+  });
+
+  it('custom LLM_BASE_URL never receives the OPENAI_API_KEY', () => {
+    const c = loadConfig({
+      ...base,
+      OPENAI_BASE_URL: 'https://polza.ai/api/v1',
+      LLM_BASE_URL: 'https://strata.example.com/v1',
+    });
+    expect(c.LLM_API_KEY).not.toBe('sk-test');
+    expect(c.LLM_API_KEY.length).toBeGreaterThan(0);
+    // STT and embeddings keep the OpenAI key on their own endpoints
+    expect(c.OPENAI_API_KEY).toBe('sk-test');
+    expect(c.EMBED_API_KEY).toBe('sk-test');
+  });
+
+  it('rejects an invalid LLM_BASE_URL', () => {
+    expect(() => loadConfig({ ...base, LLM_BASE_URL: 'not a url' })).toThrow(
+      /LLM_BASE_URL — должно быть адресом/,
+    );
+  });
+
   it('empty OPENAI_API_KEY → clear one-line error naming the variable', () => {
     expect(() => loadConfig({ ...base, OPENAI_API_KEY: '' })).toThrow(EnvError);
     try {

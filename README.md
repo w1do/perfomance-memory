@@ -31,6 +31,13 @@ ChatGPT) читают правила через MCP-сервер.
 Коллекции Qdrant и индексы создаются автоматически. Если обязательная переменная пуста, сервис не стартует и пишет в
 лог, какую заполнить (`docker compose logs api`).
 
+Провайдеров можно разделить: LLM-разбор фраз — на отдельный OpenAI-совместимый сервер (`LLM_BASE_URL`, `LLM_API_KEY`,
+`LLM_MODEL`, например OpenRouter), распознавание голоса остаётся на `OPENAI_BASE_URL`, эмбеддинги — на
+`EMBED_BASE_URL` (например локальная Ollama). Пусто — всё работает через `OPENAI_*`. Ключ `OPENAI_API_KEY` на чужой
+`LLM_BASE_URL` не отправляется. Пример OpenRouter через обратный прокси по туннелю:
+`LLM_BASE_URL=https://openrouter.<ваш-домен>/api/v1`, `LLM_MODEL=openai/gpt-4o-mini`, `LLM_API_KEY=<ключ OpenRouter>`.
+Подробности — [docs/configuration.md](docs/configuration.md).
+
 ## Документация
 
 | Файл | Что внутри |

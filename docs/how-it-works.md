@@ -23,7 +23,7 @@ flowchart LR
 ```
 
 1. Запись голоса → Whisper (`OPENAI_STT_MODEL`, `STT_LANGUAGE`) → текст можно поправить. Есть и текстовый ввод.
-2. Обогащение (`OPENAI_LLM_MODEL`, строго JSON): statement, details, polarity, folder_path, domain, project,
+2. Обогащение (`LLM_MODEL`, иначе `OPENAI_LLM_MODEL`, строго JSON): statement, details, polarity, folder_path, domain, project,
    applies_to, tags, constraints, level, why, example_good, example_bad, language. Модель видит текущее дерево и топ-3 похожих папки из Qdrant,
    новую папку создаёт, только если ни одна не подходит. Модель извлекает условие буквально («больше 100 строк» →
    `file_lines > 100`), а требование выводит код: для «не люблю» оператор инвертируется (`file_lines <= 100`).

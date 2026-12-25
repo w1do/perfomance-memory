@@ -1,6 +1,7 @@
 import OpenAI, { toFile } from 'openai';
 import type { Config } from '../env.js';
 import type { Logger } from '../logger.js';
+import { EnrichmentError } from '../preferences/normalize.js';
 import {
   CONFLICT_SYSTEM,
   ENRICH_SYSTEM,
@@ -30,6 +31,7 @@ interface JsonSchemaFormat {
 
 export class OpenAiProvider implements AiProvider {
   private readonly client: OpenAI;
+  private readonly llmClient: OpenAI;
   private readonly embedClient: OpenAI;
 
   constructor(
@@ -42,7 +44,15 @@ export class OpenAiProvider implements AiProvider {
       maxRetries: 2,
       timeout: 120_000,
     });
-    // Embeddings may live on another provider (e.g. local Ollama) while STT/LLM stay on OpenAI.
+    // LLM may live on another provider (e.g. local Strata) while STT stays on OPENAI_BASE_URL.
+    // A local reasoning model can think for minutes, so its timeout is longer than STT/embeddings.
+    this.llmClient = new OpenAI({
+      apiKey: config.LLM_API_KEY,
+      baseURL: config.LLM_BASE_URL,
+      maxRetries: 2,
+      timeout: 300_000,
+    });
+    // Embeddings may live on another provider (e.g. local Ollama) while STT stays on OpenAI.
     this.embedClient = new OpenAI({
       apiKey: config.EMBED_API_KEY,
       baseURL: config.EMBED_BASE_URL,
@@ -76,23 +86,42 @@ export class OpenAiProvider implements AiProvider {
     format: JsonSchemaFormat,
   ): Promise<unknown> {
     const started = Date.now();
-    const res = await this.client.chat.completions.create({
-      model: this.config.OPENAI_LLM_MODEL,
-      messages: [
-        { role: 'system', content: system },
-        { role: 'user', content: user },
-      ],
-      response_format: { type: 'json_schema', json_schema: format },
-    });
+    const res = await this.llmClient.chat.completions
+      .create({
+        model: this.config.LLM_MODEL,
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+        response_format: { type: 'json_schema', json_schema: format },
+      })
+      .catch((err: unknown) => {
+        if (err instanceof OpenAI.APIConnectionError) {
+          throw new EnrichmentError(
+            `LLM-сервер недоступен (${op}): ${this.config.LLM_BASE_URL}. Проверьте LLM_BASE_URL в .env и что сервер запущен.`,
+          );
+        }
+        if (err instanceof OpenAI.AuthenticationError) {
+          throw new EnrichmentError(
+            `LLM-сервер отклонил API-ключ (${op}). Заполните LLM_API_KEY в .env (если LLM_BASE_URL пуст — OPENAI_API_KEY).`,
+          );
+        }
+        throw err;
+      });
     const msg = res.choices[0]?.message;
     if (!msg?.content) {
-      throw new Error(`LLM не вернула ответ (${op})${msg?.refusal ? `: ${msg.refusal}` : ''}`);
+      throw new EnrichmentError(
+        `LLM не вернула ответ (${op})${msg?.refusal ? `: ${msg.refusal}` : ''}`,
+      );
     }
-    this.log.info(
-      { op, ms: Date.now() - started, model: this.config.OPENAI_LLM_MODEL },
-      'llm call',
-    );
-    return JSON.parse(msg.content) as unknown;
+    this.log.info({ op, ms: Date.now() - started, model: this.config.LLM_MODEL }, 'llm call');
+    try {
+      return JSON.parse(stripLlmWrappers(msg.content)) as unknown;
+    } catch {
+      throw new EnrichmentError(
+        `LLM вернула невалидный JSON (${op}). Проверьте модель LLM_MODEL и её поддержку json_schema.`,
+      );
+    }
   }
 
   enrich(input: EnrichInput): Promise<unknown> {
@@ -160,4 +189,12 @@ export class OpenAiProvider implements AiProvider {
 
 function supportsDimensions(model: string): boolean {
   return model.includes('text-embedding-3') || /qwen/i.test(model);
+}
+
+/** Local reasoning models may wrap the JSON in … blocks or markdown fences; strip before parsing. */
+function stripLlmWrappers(content: string): string {
+  let s = content.replace(/<think>[\s\S]*?<\/think>/gi, '').trim();
+  const fenced = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  if (fenced?.[1]) s = fenced[1].trim();
+  return s;
 }

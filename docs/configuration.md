@@ -15,6 +15,9 @@
 | `EMBED_MODEL` | `OPENAI_EMBED_MODEL` | Модель эмбеддингов; пусто — берётся `OPENAI_EMBED_MODEL`; смена модели → автоматическая переиндексация |
 | `EMBED_DIM` | `1536` | Размерность векторов; смена → автоматическая переиндексация |
 | `STT_LANGUAGE` | `ru` | Язык распознавания |
+| `LLM_BASE_URL` | `OPENAI_BASE_URL` | Адрес OpenAI-совместимого LLM-сервера (chat completions); пусто — берётся `OPENAI_BASE_URL` |
+| `LLM_API_KEY` | `OPENAI_API_KEY`* | Ключ LLM-сервера; пусто — берётся `OPENAI_API_KEY`, но только когда `LLM_BASE_URL` пуст |
+| `LLM_MODEL` | `OPENAI_LLM_MODEL` | Модель разбора фраз (обогащение, конфликты, дубли, контекст задачи); пусто — берётся `OPENAI_LLM_MODEL` |
 | `MCP_TOKEN` | — (обязательно, ≥ 16 символов) | Bearer-токен, с которым агенты ходят в `/mcp` |
 | `MCP_ALLOW_WRITE` | `true` | `false` — инструменты `add_preference` и `redistribute_rules` не регистрируются |
 | `ADMIN_EMAIL` | — (обязательно) | Email для входа в веб-интерфейс |
@@ -49,11 +52,20 @@
 Секреты (ключи, токены, пароль) не попадают в логи, ответы API и фронтенд. Контейнер `web` (nginx) `.env` не
 получает вовсе.
 
-Эмбеддинги можно вынести на отдельный OpenAI-совместимый провайдер, оставив `OPENAI_*` для STT и LLM. Пример
+Эмбеддинги можно вынести на отдельный OpenAI-совместимый провайдер, оставив `OPENAI_*` для распознавания голоса. Пример
 локальной Ollama на хосте: `EMBED_BASE_URL=http://host.docker.internal:11434/v1`, `EMBED_API_KEY=ollama`,
 `EMBED_MODEL=qwen3-embedding:8b`, `EMBED_DIM=1536` (Qwen3-Embedding усекает нативный вектор 4096 через MRL).
 Ollama должна слушать интерфейс docker-сети (`OLLAMA_HOST=0.0.0.0:11434`); сервисам `api`, `mcp`, `backup` в
 `docker-compose.yml` задан `extra_hosts: host.docker.internal:host-gateway`.
+
+LLM-разбор фраз можно вынести на отдельный OpenAI-совместимый сервер, оставив распознавание голоса на `OPENAI_BASE_URL`,
+а эмбеддинги — на `EMBED_BASE_URL`. Пример OpenRouter через обратный прокси по туннелю:
+`LLM_BASE_URL=https://openrouter.<ваш-домен>/api/v1`, `LLM_MODEL=openai/gpt-4o-mini`,
+`LLM_API_KEY=<ключ OpenRouter>`. *Когда задан свой `LLM_BASE_URL`, ключ `OPENAI_API_KEY` на этот адрес не отправляется:
+используется `LLM_API_KEY`, а если он пуст — безопасная заглушка (серверу без ключа этого достаточно; серверу с ключом
+нужен настоящий `LLM_API_KEY`). Ответ модели очищается от обёрток `…` и markdown-ограждений перед
+разбором JSON; таймаут LLM-запроса — 5 минут. Тихого отката на платный провайдер нет: недоступный сервер или
+невалидный ответ — понятная ошибка.
 
 > Комментарий в `.env` пишите на отдельной строке: docker compose читает `KEY=   # комментарий` как значение
 > `# комментарий`. Сервис такие значения считает пустыми.

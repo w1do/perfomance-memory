@@ -27,6 +27,13 @@ const envObject = z.object({
   ),
   EMBED_DIM: int(1536, 8, 8192),
   STT_LANGUAGE: optionalString('ru'),
+  LLM_BASE_URL: optionalString('')
+    .pipe(z.union([z.literal(''), z.url({ error: 'должно быть адресом вида http(s)://…' })]))
+    .describe('OpenAI-compatible chat completions endpoint; empty falls back to OPENAI_BASE_URL'),
+  LLM_API_KEY: optionalString('').describe(
+    'API key for the LLM endpoint; with a custom LLM_BASE_URL the OPENAI_API_KEY is never sent there',
+  ),
+  LLM_MODEL: optionalString('').describe('Chat model; empty falls back to OPENAI_LLM_MODEL'),
 
   MCP_TOKEN: trimmed(
     z
@@ -84,9 +91,13 @@ const envObject = z.object({
   ),
 });
 
-/** Resolves the embedding provider: EMBED_* win, otherwise the OpenAI settings apply. */
+/** Resolves the LLM and embedding providers: LLM_* and EMBED_* win, otherwise the OpenAI settings apply. */
 export const envSchema = envObject.transform((c) => ({
   ...c,
+  LLM_BASE_URL: c.LLM_BASE_URL || c.OPENAI_BASE_URL,
+  // A custom LLM endpoint must never receive the OpenAI key: only LLM_API_KEY or a harmless placeholder.
+  LLM_API_KEY: c.LLM_API_KEY || (c.LLM_BASE_URL ? 'local-llm' : c.OPENAI_API_KEY),
+  LLM_MODEL: c.LLM_MODEL || c.OPENAI_LLM_MODEL,
   EMBED_BASE_URL: c.EMBED_BASE_URL || c.OPENAI_BASE_URL,
   EMBED_API_KEY: c.EMBED_API_KEY || c.OPENAI_API_KEY,
   EMBED_MODEL: c.EMBED_MODEL || c.OPENAI_EMBED_MODEL,
