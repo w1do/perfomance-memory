@@ -13,7 +13,7 @@
 | API | `apps/api/src/main.ts` → `apps/api/src/server.ts` | Fastify :8080, `bootstrap({ owner: true })`, маршруты `apps/api/src/routes/*` |
 | MCP | `apps/mcp/src/main.ts` → `apps/mcp/src/server.ts` | FastMCP httpStream :8081, `/mcp`, health `/health`; `bootstrap({ owner: false })` |
 | backup | `apps/backup/src/main.ts` | расписание `BACKUP_INTERVAL_HOURS`, `health.ts`, `restore.ts` |
-| web | `apps/web/src/main.tsx` → `apps/web/src/App.tsx` | SPA: auth → `Login` или окно с рейлом/шапкой + `HomePage`/`FoldersPage` |
+| web | `apps/web/src/main.tsx` → `apps/web/src/App.tsx` | SPA: auth → `Login` или full-bleed приложение с рейлом/шапкой + `HomePage`/`FoldersPage` |
 | локальная разработка web | `apps/web/vite.config.ts` | `npm run dev -w @preference-memory/web`, proxy `/api`/`/mcp` на `localhost:3000` |
 | контейнеры | `docker-compose.yml`, `Dockerfile.node`, `apps/web/Dockerfile` | qdrant, api, mcp, backup, web |
 | перенос данных | `scripts/push-dump.sh` | копия Qdrant + `data` + вложения на сервер |
@@ -27,8 +27,9 @@
   `StatsCard` (график), `ActivityCalendar`, `CaptureCard`, `FoldersCard` (донат), `RecentCard`.
 - Карточки: `apps/web/src/components/home/StatsCard.tsx`, `ActivityCalendar.tsx`, `FoldersCard.tsx`,
   `RecentCard.tsx`; общий `plural.ts`.
-- Оболочка: `apps/web/src/App.tsx`, `components/fx/PageBackdrop.tsx` (`.canvas`), `components/shell/Rail.tsx`,
-  `components/Header.tsx`, `components/Decor.tsx`, `components/Footer.tsx`; разметка/стили окна — `styles/shell.css`.
+- Оболочка: `apps/web/src/App.tsx`, `components/fx/PageBackdrop.tsx` (`.canvas` в DOM, но скрыт за непрозрачным
+  окном), `components/shell/Rail.tsx`, `components/Header.tsx`, `components/Decor.tsx`, `components/Footer.tsx`;
+  full-bleed оболочка — `styles/shell.css`.
 - Данные: `lib/api.ts` (`stats`, `list`, `folders`, `exportMd`, `status`), `hooks/useAsync.ts`,
   `hooks/useStatus.ts`, `hooks/useRuleTimeline.ts` (пагинация `api.list` по 500, до 10 страниц,
   `TIMELINE_LIMIT = 5000`, флаг `truncated`, кэш и перезагрузка по `CHANGE_EVENT`; усечение показывают
@@ -180,9 +181,10 @@
 - Токены: `apps/web/src/styles/tokens.css` (единственная тёмная тема: `#080808`, `#111113`, `#242426`,
   акценты, шрифты Inter/JetBrains Mono, `--text-h1: 30px`, `--text-body: 14px`, `--text-caption: 12px`,
   метрики 38 px, motion 240/280/200/40), `tokens-fx.css` (`--radius-card: 18px`, `--rail-w: 60px`,
-  `--header-h: 68px` — 60 на ≤899, окно r28/рамка 8 — r24/6 на ≤899, `--window-pad` 64/32/16,
-  `--z-drawer: 45`, z-слои), `app.css` (порядок импортов).
-- Стили: `base.css` (типографика, фокус, скелетоны, reduced-motion), `shell.css` (холст/окно/рейл/шапка/логин),
+  `--header-h: 68px` — 60 на ≤899, `--z-drawer: 45`, z-слои), `app.css` (порядок импортов). Оболочка
+  full-bleed: `.app-window` 100% × `100dvh`, без рамки и радиуса; геометрия окна и внешние поля удалены.
+- Стили: `base.css` (типографика, фокус, скелетоны, reduced-motion), `shell.css` (full-bleed оболочка, рейл,
+  шапка, логин; `.canvas` с сеткой в DOM, но скрыт),
   `card.css`, `components.css`, `controls.css`, `roles.css`, `home.css`, `folders.css`, `mcp.css`,
   `attachments.css`; локальные `components/capture/mic.css`, `steps.css`.
 - Иконки/декор: `components/Icon.tsx` (CSS-маска `currentColor`), `components/Decor.tsx`, `lib/assets.ts`

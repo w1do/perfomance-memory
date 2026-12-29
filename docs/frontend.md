@@ -10,7 +10,7 @@
 
 Текущее OpenSpec-изменение — [openspec/changes/folders-premium-ux/](../openspec/changes/folders-premium-ux/proposal.md)
 (статус: реализовано, на приёмке); предыдущее — [dashboard-overview-redesign](../openspec/changes/dashboard-overview-redesign/proposal.md)
-(реализовано, на приёмке). Скриншоты в `docs/screenshots/` — 10 снимков текущего интерфейса v2: 1440×900
+(реализовано, на приёмке). Скриншоты в `docs/screenshots/` — 10 снимков текущего full-bleed интерфейса v2: 1440×900
 (`01-login.png` — вход, `02-overview.png` — «Обзор», `03-folders.png` — корень «Папки», `04-folder-rules.png` —
 папка с правилами, `05-folders-tree.png` — дерево, `06-all-rules.png` — «Все правила» с фильтром,
 `07-preview-modal.png` — превью, `08-mcp-connect.png` — MCP) и 390×844 (`09-mobile-folders.png`,
@@ -47,14 +47,16 @@ CC BY 4.0), Platform и CTA icons (extrude), которые интерфейс �
 
 Старые имена (`--color-bg`, `--color-surface`, `--color-border`, `--color-text`, `--color-accent`, роли
 `--role-*`, `--shadow-*` = `none`) оставлены алиасами, чтобы существующие компоненты и
-`tailwind.config.ts` работали без переписывания. В TSX сырых цветов нет; в CSS сырые значения — только две
-`rgba`-строки диагональной сетки холста в `shell.css`.
+`tailwind.config.ts` работали без переписывания. В TSX сырых цветов нет; в остальных CSS (вне
+`tokens.css`/`tokens-fx.css`) сырые значения — только две `rgba`-строки неиспользуемой диагональной сетки
+холста в `shell.css`.
 
 `tokens-fx.css` — геометрия и слои: `--radius-card: 18px`, `--rail-w: 60px`, `--header-h: 68px`,
-`--window-radius: 28px`, `--window-border: 8px`, `--window-pad: 64px`, `--motion-duration-fast: 200ms`,
-`--z-drawer: 45` (ниже `--z-modal: 50`), `--z-dock: 30`, `--z-header: 40`, `--z-lightbox: 55`,
-`--z-toast: 60`, `--z-tip: 70`. Брейкпоинты: `max-width: 1439px` → `--window-pad: 32px`;
-`max-width: 899px` → радиус 24, рамка 6, шапка 60; `max-width: 767px` → `--window-pad: 16px`.
+`--motion-duration-fast: 200ms`, `--z-drawer: 45` (ниже `--z-modal: 50`), `--z-dock: 30`, `--z-header: 40`,
+`--z-lightbox: 55`, `--z-toast: 60`, `--z-tip: 70`; брейкпоинт `max-width: 899px` меняет только
+`--header-h: 60px`. Приложение **full-bleed**: `.app-shell` без внешних полей и центрирования,
+`.app-window` — `inline-size: 100%`, `block-size: 100dvh`, без рамки и радиуса; рамка, радиус и внешние поля
+окна удалены (full-bleed).
 
 ### Из чего собран экран
 
@@ -63,12 +65,13 @@ CC BY 4.0), Platform и CTA icons (extrude), которые интерфейс �
 
 - `base.css` — типографика, `:focus-visible` (2 px `var(--text)`, offset 2), скроллбары, `.skeleton` (1.1 с),
   `.enter` (`enter-up` 260 мс + stagger), `.veil-in` 200 мс, reduced-motion (0.01 мс).
-- `shell.css` — холст `.canvas` с градиентом `#161616 → #272727 → #3E3E3E` и диагональной сеткой
-  (`.canvas__grid`), окно `.app-window` (рамка 8 px `--window-frame`, радиус 28, фон `#080808`), `.app-pane`,
-  `.app-main` (padding 20/28/28; 14/14/18 на ≤899), рейл `.app-rail` (60 px; внизу на ≤899), шапка
-  `.app-header` (68 px, 60 px ≤899; padding-inline 28, 16 ≤899), поиск `.search-pill` (260×40, 13 px), чип
-  `.user` (аватар 36, имя 13, email 11; меню 13, `menu-in` 200 мс), кнопка `.bell` (40, иконка 18), логин
-  (`.login-card` 390 px, padding 32, r22, gap 18; заголовок 28), подвал (12 px).
+- `shell.css` — full-bleed оболочка `.app-shell`/`.app-window` (ширина 100%, высота `100dvh`, без рамки и
+  радиуса, фон `#080808`), `.app-pane`, `.app-main` (padding 20/28/28; 14/14/18 на ≤899), рейл `.app-rail`
+  (60 px; внизу на ≤899), шапка `.app-header` (68 px, 60 px ≤899; padding-inline 28, 16 ≤899), поиск
+  `.search-pill` (260×40, 13 px), чип `.user` (аватар 36, имя 13, email 11; меню 13, `menu-in` 200 мс),
+  кнопка `.bell` (40, иконка 18), логин (`.login-card` 390 px, padding 32, r22, gap 18; заголовок 28), подвал
+  (12 px). `.canvas` с градиентом `#161616 → #272727 → #3E3E3E` и `.canvas__grid` остаются в DOM
+  (`PageBackdrop`), но за непрозрачным окном не видны и как оформление не используются.
 - `card.css` — карточка `.card`: padding 24 px (26 px на ≥1200), радиус `--radius-card` (18), hover
   `translateY(-2px)` 220 мс и рамка `--border-strong`, без теней; `.card-foot` gap 8 / padding-top 12.
 - `components.css` / `controls.css` — `.modal-panel` (padding 24, r20, `modal-in` 220 мс), `.decor`, `.icon`,
@@ -89,15 +92,15 @@ CC BY 4.0), Platform и CTA icons (extrude), которые интерфейс �
 React-примитивы: `components/ui/Card.tsx` (обёртка `.card` с `--i` для очереди появления),
 `components/ui/Tip.tsx`, `components/ui/Lightbox.tsx`, `components/Modal.tsx` (портал, `--z-modal`, `Esc`, возврат фокуса,
 блокировка скролла), `components/Icon.tsx`, `components/Decor.tsx`, `components/fx/PageBackdrop.tsx`
-(рендерит `.canvas` + `.canvas__grid`).
+(рендерит невидимый `.canvas` + `.canvas__grid` за непрозрачным окном).
 
 ### Оболочка и Overview
 
-`apps/web/src/App.tsx` после проверки входа рисует `.app-shell` → `PageBackdrop` и `.app-window`:
-`Rail` (60 px, только иконки; кнопки 42×42, логотип 30, на ≤899 — нижняя панель, кнопки 38), затем
-`.app-pane` с `Header` (68 px; 60 px на ≤899) и `main.app-main` (скроллится внутри окна). В `main` —
-`HomePage` для `/` или `FoldersPage` для `/folders`, ниже `Footer`. Модалки `McpModal`, `MainFileModal` и
-`HelpModal` живут в `App` и открываются состоянием/событиями.
+`apps/web/src/App.tsx` после проверки входа рисует `.app-shell` → `PageBackdrop` и `.app-window`
+(full-bleed: ширина 100%, высота `100dvh`, без рамки и радиуса): `Rail` (60 px, только иконки; кнопки 42×42,
+логотип 30, на ≤899 — нижняя панель, кнопки 38), затем `.app-pane` с `Header` (68 px; 60 px на ≤899) и
+`main.app-main` (скроллится). В `main` — `HomePage` для `/` или `FoldersPage` для `/folders`, ниже `Footer`.
+Модалки `McpModal`, `MainFileModal` и `HelpModal` живут в `App` и открываются состоянием/событиями.
 
 `pages/HomePage.tsx` — сетка `.overview` из пяти виджетов: `StatsCard` (график), `ActivityCalendar`,
 `CaptureCard` (карточка помощи/захвата), `FoldersCard` (донат), `RecentCard`. На ≥900 px сетка 24 колонки:
@@ -168,10 +171,9 @@ React-примитивы: `components/ui/Card.tsx` (обёртка `.card` с `-
 (`history.replaceState`), выбор «Папки» удаляет `view` и устаревший `q`, сбрасывает фильтры, поиск и
 полярность. Активные поиск/фильтры в корне тоже переводят на «Все правила». **Ввод в поиске на странице —
 локальное состояние и `?q=` не переписывает**; значение из шапки приходит как `initialQuery`. Вкладка
-«Папки» — `.folder-grid` (`repeat(auto-fill, minmax(min(290px, 100%), 1fr))`, gap 14; 1 колонка на 360, 2 на
-768/1024, 3 на 1440); «Все правила» — `FilterBar` без второго поля поиска и `.rules-grid`
-(`repeat(auto-fill, minmax(min(390px, 100%), 1fr))`, gap 14; 1 колонка на 360/768, 2 на 1024/1440; на более
-широком экране возможна третья — жёсткого лимита в 2 нет). Запросы `api.list(... limit=200)` и `api.facets`
+«Папки» — `.folder-grid` (`repeat(auto-fill, minmax(min(360px, 100%), 1fr))`, gap 14; 1 колонка на 360, 1–2 на 768 (по доступной ширине), 2 на
+1024, 3 на 1440); «Все правила» — `FilterBar` без второго поля поиска и `.rules-grid`
+(`repeat(auto-fill, minmax(min(390px, 100%), 1fr))`, gap 14; 1 колонка на 360/768, 2 на 1024, 3 на 1440). Запросы `api.list(... limit=200)` и `api.facets`
 ленивые: они уходят только при `rulesActive` — открыта папка, активна вкладка «Все правила», есть поиск или
 фильтры; в корне на «Папки» грузятся только дерево (`api.folders`) и превью карточек, а счётчики вкладок
 берутся из дерева (`folderTotals`).
@@ -219,7 +221,7 @@ aria-label="Фильтры по фасетам"`): группы «Домен» (
 тегов, `mono` для metric/applies_to) и реальным `count` из `GET /api/facets` для scope (`folder` + активные
 фильтры, включая `level`; `q` не передаётся). Показываются первые 10 значений группы (12 для тегов); пусто —
 «Пока нет значений» (`facets === null` — «Загружаю…»). Один активный фильтр на группу, повторный клик
-снимает. Панель позиционируется скриптом относительно `.app-window`: `position: fixed`, ширина `min(420px, ширина окна − 24)`, высота до 520 px и доступного места вокруг
+снимает. Панель позиционируется скриптом относительно `.app-window`: `position: fixed`, ширина `min(420px, ширина приложения − 24)`, высота до 520 px и доступного места вокруг
 кнопки (CSS стартует с `min(70dvh, 520px)`), под кнопкой или над ней при нехватке места, пересчёт по resize/scroll,
 `z-index: var(--z-drawer)`, `pop-in` 200 мс; фокус при открытии переходит в панель. Закрытие — `Esc`, клик
 вне `.filters`, кнопки «Закрыть фильтры»/«Готово»; возврат фокуса на кнопку не реализован. Активные фильтры —
@@ -309,16 +311,16 @@ drawer — панель 240 мс, подложка 220 мс, размонтир�
 
 ### Адаптив
 
-- Брейкпоинты: `max-width: 1439px` — внешние поля 32 px; `max-width: 899px` — окно в одну колонку + нижний
-  рейл, r24/рамка 6, шапка 60, H1 28, `.app-main` 14/14/18, `.folder-hero` 18, имя 24, кнопки рейла 38;
-  `max-width: 767px` — внешние поля 16, `.folders-page` gap 14, `.folder-card` padding 16/счётчик 26,
-  `.pref-card` padding 18; `max-width: 720px` — поиск-пилюля скрыта, у чипа пользователя скрыты имя, email и
-  шеврон (остаётся аватар).
-- `.folder-grid` auto-fill 290: 360 — 1 колонка, 768/1024 — 2, 1440 — 3. `.rules-grid` auto-fill 390:
-  360/768 — 1, 1024/1440 — 2 (на более широком экране возможна третья). Тулбар `.folders-controls`,
-  `.filterbar__row`, `.filterbar__active` переносятся; поиск `flex: 1 1 280px` (min 220).
-- Поповер фильтров — у кнопки внутри `.app-window` (ширина `min(420px, окно − 24)`, высота до 520 px/доступного места, скролл внутри);
-  drawer: 400 px на ≥900, 100% ширины окна на ≤899.
+- **Full-bleed:** внешних полей и рамки окна нет на всех ширинах; `.app-window` — 100% × `100dvh`.
+  `max-width: 899px` — оболочка в одну колонку + нижний рейл, `--header-h: 60px`, H1 28, `.app-main`
+  14/14/18, `.folder-hero` 18, имя 24, кнопки рейла 38; `max-width: 767px` — `.folders-page` gap 14,
+  `.folder-card` padding 16/счётчик 26, `.pref-card` padding 18; `max-width: 720px` — поиск-пилюля скрыта, у
+  чипа пользователя скрыты имя, email и шеврон (остаётся аватар).
+- `.folder-grid` auto-fill 360: 360 — 1 колонка, 768 — 1–2 (по доступной ширине), 1024 — 2, 1440 — 3.
+  `.rules-grid` auto-fill 390: 360/768 — 1, 1024 — 2, 1440 — 3. Тулбар `.folders-controls`, `.filterbar__row`, `.filterbar__active`
+  переносятся; поиск `flex: 1 1 280px` (min 220).
+- Поповер фильтров — у кнопки внутри `.app-window` (ширина `min(420px, ширина приложения − 24)`, высота до 520 px/доступного места, скролл внутри);
+  drawer: 400 px на ≥900, 100% ширины приложения на ≤899.
 - Overview: <900 — одна колонка (chart → calendar → assist → donut → recent); ≥900 — 24 колонки; на
   1024×768 активен компактный режим (см. выше).
 - Горизонтального скролла страницы нет на 360/768/1024/1440; длинные строки обрезаются/переносятся, легенды и

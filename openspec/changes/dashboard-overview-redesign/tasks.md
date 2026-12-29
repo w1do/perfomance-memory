@@ -1,3 +1,7 @@
+> **Историческая запись.** Чек-лист этапа перехода на тёмный Overview; значения оболочки (окно, рамка,
+> внешние поля) относятся к тому моменту. Позже, в [folders-premium-ux](../folders-premium-ux/proposal.md),
+> оболочка переведена на **full-bleed** — см. [docs/frontend.md](../../../docs/frontend.md).
+
 ## 1. Тема и токены
 
 - [x] 1.1 `apps/web/src/styles/tokens.css`: единственный `:root` с `color-scheme: dark`, палитрой Overview (`--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--muted*`, `--blue`, `--green`, `--orange`, `--yellow*`, `--lavender`, `--red`, `--hatch-*`), типографикой Inter и motion-токенами; старые `--color-*`/`--role-*`/`--shadow-*` оставлены алиасами; проверка: `grep -n -- "--bg\|--surface\|--blue" apps/web/src/styles/tokens.css`

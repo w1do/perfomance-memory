@@ -3,9 +3,6 @@
   --motion-duration-fast: 200ms;
   --header-h: 68px;
   --rail-w: 60px;
-  --window-radius: 28px;
-  --window-border: 8px;
-  --window-pad: 64px;
   --z-drawer: 45;
   --z-dock: 30;
   --z-header: 40;
@@ -15,22 +12,8 @@
   --z-tip: 70;
 }
 
-@media (max-width: 1439px) {
-  :root {
-    --window-pad: 32px;
-  }
-}
-
 @media (max-width: 899px) {
   :root {
-    --window-radius: 24px;
-    --window-border: 6px;
     --header-h: 60px;
-  }
-}
-
-@media (max-width: 767px) {
-  :root {
-    --window-pad: 16px;
   }
 }

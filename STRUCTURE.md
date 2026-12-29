@@ -105,7 +105,7 @@ perfomance-memory/
 │       ├── nginx.conf         # статика + прокси /api, /mcp; /healthz
 │       └── src/
 │           ├── main.tsx       # монтирование App, импорт styles/app.css
-│           ├── App.tsx        # auth, оболочка (PageBackdrop, Rail, Header, страницы, Footer),
+│           ├── App.tsx        # auth, full-bleed оболочка (PageBackdrop скрыт, Rail, Header, страницы, Footer),
 │           │                  # модалки McpModal/MainFileModal/HelpModal, события, openAllRules → ?view=rules
 │           ├── pages/         # HomePage (Overview, openAllRules), FoldersPage (view?), Login
 │           ├── components/
@@ -124,7 +124,7 @@ perfomance-memory/
 │           │   ├── schema/    # экспорт/импорт и превью/отчёт
 │           │   ├── brand/     # StudioCard
 │           │   ├── ui/        # Card, Lightbox, Tip
-│           │   └── fx/        # PageBackdrop (canvas + сетка)
+│           │   └── fx/        # PageBackdrop (canvas + сетка в DOM, скрыты за непрозрачным окном)
 │           │                  # верхние компоненты: Badges, CaptureCard, ConstraintEditor, Decor,
 │           │                  # Field, FilterBar, FolderTree, Footer, Header, Icon, Level, Modal,
 │           │                  # PreferenceCard, PreviewModal, Toasts

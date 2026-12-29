@@ -30,9 +30,7 @@
     position: relative;
     isolation: isolate;
     display: grid;
-    place-items: center;
     min-block-size: 100dvh;
-    padding: var(--window-pad);
   }
 
   .app-window {
@@ -41,10 +39,8 @@
     grid-template-columns: var(--rail-w) minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
     inline-size: 100%;
-    block-size: calc(100dvh - 2 * var(--window-pad));
+    block-size: 100dvh;
     overflow: hidden;
-    border: var(--window-border) solid var(--window-frame);
-    border-radius: var(--window-radius);
     background: var(--bg);
   }
 
@@ -365,7 +361,6 @@
     .app-window {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) auto;
-      block-size: calc(100dvh - 2 * var(--window-pad));
     }
     .app-pane {
       grid-row: 1;

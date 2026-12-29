@@ -80,14 +80,16 @@
   `--motion-duration: 240ms`, `--motion-duration-slow: 280ms`, `--motion-stagger: 40ms`; палитра Overview,
   `--shadow-*: none`, Inter/JetBrains Mono и веса 400/500/600 сохранены. H1 в шапке — 30 px (28 px на
   ≤899). В `styles/*.css` не осталось `font-size` 8–10 px; в TSX нет сырых цветов.
-- **Оболочка (сознательные отступления от прежних значений, согласованные с пользователем как «проще и
-  красивее»).** `styles/tokens-fx.css`: `--radius-card: 18px`, `--rail-w: 60px`, `--header-h: 68px`
-  (60 px на ≤899), `--window-radius: 28px` (24 на ≤899), `--window-border: 8px` (6 на ≤899),
-  `--window-pad: 64px` (≥1440), `32px` (768–1439), `16px` (≤767), `--z-drawer: 45`,
-  `--motion-duration-fast: 200ms`. `styles/shell.css`: `.app-main` padding 20/28/28 (14/14/18 на ≤899),
-  рейл-кнопки 42×42 (38 на ≤899), логотип 30, поиск 260×40/13 px, аватар 36, имя 13, email 11, `.bell` 40,
-  меню 13, `.login-card` 390 px/32 px, заголовок логина 28, подвал 12. Прежние значения брифа (57/60/30/9
-  и карточки 24–28) заменены фактическими и зафиксированы как согласованное отступление.
+- **Оболочка (full-bleed; после приёмки пользователь попросил «во всю ширину»).** `styles/tokens-fx.css`:
+  `--radius-card: 18px`, `--rail-w: 60px`, `--header-h: 68px` (60 px на ≤899), `--z-drawer: 45`,
+  `--motion-duration-fast: 200ms`; вся геометрия окна (внешние поля, рамка, радиус) и её медиа-блоки удалены
+  (в `tokens-fx.css` остался только `max-width: 899px` → `--header-h: 60px`).
+  `styles/shell.css`: `.app-shell` без внешних полей и центрирования, `.app-window` — `inline-size: 100%`,
+  `block-size: 100dvh`, без рамки и радиуса, фон `--bg`; `.canvas` в DOM, но за непрозрачным окном не виден.
+  `.app-main` padding 20/28/28 (14/14/18 на ≤899), рейл-кнопки 42×42 (38 на ≤899), логотип 30, поиск
+  260×40/13 px, аватар 36, имя 13, email 11, `.bell` 40, меню 13, `.login-card` 390 px/32 px, заголовок
+  логина 28, подвал 12. Прежние значения брифа (57/60/30/9, карточки 24–28) и промежуточный вариант с окном и
+  внешними полями после приёмки заменены фактическим full-bleed состоянием.
 - **Overview.** `styles/home.css`: `.overview` gap 14 px, на ≥900 — 24 колонки и `auto`-ряды с
   `min-block-size: 100%` (без фиксированных `1.15fr/1fr`); метрики 38 px, подписи 11–13 px, заголовки 16 px.
   Компактный режим `@media (min-width: 900px) and (max-height: 820px)`: gap 12, padding карточек 16,
@@ -121,7 +123,7 @@
   правил»/ошибка по папке — `{ items, error }`, ошибка одной папки не ломает остальные); до 3 вложенных
   чипов + `+N`; действия «+»/переименовать/удалить (hover/focus-within и
   всегда при `hover: none`); drag `DRAG_FOLDER`, drop папок и правил; `canMoveFolder`; сетка `.folder-grid`
-  `auto-fill minmax(min(290px, 100%), 1fr)`, gap 14. `hooks/useFolderActions.ts` — общие `act/create/rename/
+  `auto-fill minmax(min(360px, 100%), 1fr)`, gap 14 (на 1440 — 3 колонки). `hooks/useFolderActions.ts` — общие `act/create/rename/
   remove` (`prompt`/`confirm`, тосты) для карточек и дерева. `lib/folders.ts` — чистые помощники
   (`sortFolders`, `folderTotals`, `findFolder`, `findFolderById`, `canMoveFolder`, `pathCrumbs`,
   `applyPolarity`, `facetChips`, `hasActiveFilters`, `clearFacetFilters`, `projectBadge` и др.);
@@ -137,13 +139,13 @@
   `applyPolarity`, в API `polarity` не уходит), чип «Только жёсткие» (`level: 'hard'`), кнопка «Фильтры»
   (`aria-haspopup="dialog"`, `aria-expanded`, `aria-controls`, бейдж активных). Поповер `.filters__panel`
   (`role="dialog"`, `aria-label="Фильтры по фасетам"`): позиционируется скриптом относительно `.app-window`
-  (`position: fixed`, ширина `min(420px, окно − 24)`, высота до 520 px и доступного места (CSS стартует с `min(70dvh, 520px)`), переворот вверх при нехватке места, фокус в
+  (`position: fixed`, ширина `min(420px, ширина приложения − 24)`, высота до 520 px и доступного места (CSS стартует с `min(70dvh, 520px)`), переворот вверх при нехватке места, фокус в
   панель, `Esc`/клик снаружи/кнопки «Закрыть»/«Готово»); группы `domain`, `applies_to`,
   `constraint_metrics` (ключ `metric`), `tags` с реальными `count` из `api.facets(scope)`; показываются
   первые 10 значений группы (12 для тегов); активные чипы-снятия (`aria-label="Снять фильтр …"`),
   «Сбросить всё»; счётчик `count из total`; `q` в `/api/facets` не уходит.
-- **Правила.** Одна сетка `.rules-grid` (`auto-fill minmax(min(390px, 100%), 1fr)`, gap 14; на 1440 — 2
-  колонки, на более широком окне auto-fill может добавить третью — жёсткого ограничения в 2 колонки нет).
+- **Правила.** Одна сетка `.rules-grid` (`auto-fill minmax(min(390px, 100%), 1fr)`, gap 14; на 1440
+  full-bleed — 3 колонки, жёсткого ограничения нет).
   `PreferenceCard` сохранена (copy/edit/delete, вложения/Lightbox, история, drag, `pm:changed`); её
   оформление обновлено (padding 24/26/18, `statement` 16, детали 13, метаданные 12, действия видны на
   hover/focus и при `hover: none`). `EmptyState` — `filtered`/`folder`/`nothing`/`root`; при загрузке —
@@ -161,7 +163,7 @@
   `aria-current`, `aria-expanded`, hover/focus-действия, тач-доступность через `hover: none`.
 - **Документация и скриншоты.** `docs/frontend.md` актуализирован под v2; `MAP.md`, `STRUCTURE.md`
   содержат новые файлы, `PolarityColumn` удалён из описаний; `README.md` обновлён (демо-примечание).
-  `docs/screenshots/` пересняты после приёмки: 10 снимков v2 — `01-login.png`, `02-overview.png`,
+  `docs/screenshots/` пересняты после приёмки под full-bleed: 10 снимков v2 — `01-login.png`, `02-overview.png`,
   `03-folders.png`, `04-folder-rules.png`, `05-folders-tree.png`, `06-all-rules.png`, `07-preview-modal.png`,
   `08-mcp-connect.png` (1440×900), `09-mobile-folders.png`, `10-mobile-overview.png` (390×844); шесть
   старых снимков удалены. README, MAP, STRUCTURE и `docs/frontend.md` ссылаются на новые файлы.
@@ -170,7 +172,7 @@
 
 | Файл | Символы/роль |
 |---|---|
-| `apps/web/src/styles/tokens.css`, `tokens-fx.css` | шкала типографики/движения; геометрия окна, рейла, шапки, внешних полей, `--z-drawer` |
+| `apps/web/src/styles/tokens.css`, `tokens-fx.css` | шкала типографики/движения; геометрия рейла/шапки и `--z-drawer`; full-bleed (токены окна/полей удалены) |
 | `apps/web/src/styles/base.css`, `card.css`, `components.css`, `controls.css`, `shell.css`, `home.css`, `folders.css`, `attachments.css`, `mcp.css` | база/фокус/анимации; карточки; кнопки/поля/чипы/сегменты/тултипы; оболочка/шапка/логин; Overview; экран «Папки» (карточки, шапка, тулбар, поповер, сетка правил, drawer, дерево, empty-state); референсы; MCP |
 | `apps/web/src/pages/FoldersPage.tsx` | корневой сегмент, `tab`, `filters`, `polarity`, `query`, `view`, `drawer`, `mainFile`, `folderTotals`, `sortFolders`, `useFolderPreviews`, `useFolderActions`, `dropFolder`, `dropPreference`, `rulesContent`, `foldersContent`, `syncViewParam`, ленивые `api.list`/`api.facets` (`rulesActive`) |
 | `apps/web/src/hooks/useRoute.ts`, `apps/web/src/hooks/useRoute.test.ts` | `parseRoute`/`routeUrl`, `useRoute`, `view?: 'rules'`, нормализация пустого `path`; тест на 5 проверок |
@@ -197,17 +199,17 @@
 |---|---|
 | Тёмная палитра | без изменений: `--bg #080808`, `--surface #111113`, `--surface-2 #18191b`, `--border #242426`, `--text #ffffff`, `--muted #7d7d7e`, `--muted-2 #9a9a9b`, акценты `#68a0f8/#48c880/#ff812e/#f0c020/#ffd128/#b898f8/#ff4040`; `--shadow-*: none`; светлой темы нет |
 | Типографика | Inter 400/500/600 + JetBrains Mono; H1 30 px (28 на ≤899); заголовки виджетов/карточек 16 px (`.folder-card__name` 17, `.empty-state__title`/модалка 18, `.drawer__title` 20, имя папки 26/24 на ≤899); метрики 38 px (34 в компактном Overview); body 14 px; подписи 11–12 px; tracking −0.015em; в CSS нет 8–10 px |
-| Оболочка | `--radius-card: 18px`; `--rail-w: 60px` (кнопки 42×42, логотип 30); `--header-h: 68px` (60 на ≤899); окно r28/рамка 8 (r24/рамка 6 на ≤899); `--window-pad`: 64 px ≥1440, 32 px 768–1439, 16 px ≤767; `.app-main` 20/28/28 (14/14/18 на ≤899) |
+| Оболочка | full-bleed: `.app-shell` без полей/центрирования, `.app-window` 100% × `100dvh`, без рамки и радиуса; `--radius-card: 18px`; `--rail-w: 60px` (кнопки 42×42, логотип 30); `--header-h: 68px` (60 на ≤899); `.app-main` 20/28/28 (14/14/18 на ≤899); `.canvas` в DOM, но скрыт |
 | Шапка | H1 30/28; поиск 260×40, 13 px; аватар 36, имя 13, email 11; меню 13 (min-width 220); `.bell` 40, иконка 18; подвал 12 |
 | Карточки | `.card` padding 24 (26 на ≥1200), hover `translateY(-2px)` 220 мс; `.modal-panel` padding 24, r20, заголовок 18, `modal-in` 220 мс; `.login-card` 390 px, padding 32, r22, заголовок 28; `.folder-card` padding 22 (24 ≥1200, 16 ≤767); `.pref-card` padding 24 (26 ≥1200, 18 ≤767); `.folder-hero` padding 22/24 (18 на ≤899) |
 | Overview | `.overview` gap 14 px, на ≥900 24 колонки, `auto`-ряды + `min-block-size: 100%`; метрики/суммы 38 px; подписи 11–13 px; компактный режим `(min-width: 900px) and (max-height: 820px)`: gap 12, padding карточек 16, метрики 34, донат 120–152 px, скрыт `.assist__meta`, `recent__list` до 114 px |
 | Донат «Папки» | SVG r48, stroke 15, `.donut__chart` `clamp(124px, 41%, 164px)`; сумма 38 px (34 в компактном); сегменты — интерактивные круги (`role="button"`, Enter/Space); легенда — кнопки (min-height 32, точка 8, имя 13, счётчик 12); пустое состояние + «Открыть папки»; инсайт «Лидер — «…»: N из M правил» |
-| Экран «Папки» | `.folders-page` gap 18 (14 ≤767); `.folder-grid` `auto-fill minmax(min(290px, 100%), 1fr)`, gap 14; `.rules-grid` `auto-fill minmax(min(390px, 100%), 1fr)`, gap 14 (на 1440 — 2 колонки, ограничения в 2 нет); `FolderCard` — 5 акцентов, имя 17, счётчик 30 (26 ≤767), превью 13, до 3 вложенных чипов; `.folder-hero` имя 26 (24 ≤899), плитка 56; `EmptyState` — 4 вида, padding 48/24, заголовок 18 |
-| Фильтры | `RulesSearch` 44 px/14 px; поповер `.filters__panel` (fixed, ширина `min(420px, окно − 24)`, высота до 520 px/доступного места (CSS стартует с `min(70dvh, 520px)`), r16, padding 14, `pop-in` 200 мс, `z-drawer`), группы `domain`/`applies_to`/`constraint_metrics`/`tags`, до 10 значений (12 тегов), активные чипы, «Сбросить всё» |
+| Экран «Папки» | `.folders-page` gap 18 (14 ≤767); `.folder-grid` `auto-fill minmax(min(360px, 100%), 1fr)`, gap 14 (на 1440 — 3 колонки); `.rules-grid` `auto-fill minmax(min(390px, 100%), 1fr)`, gap 14 (на 1440 — 3 колонки, ограничения нет); `FolderCard` — 5 акцентов, имя 17, счётчик 30 (26 ≤767), превью 13, до 3 вложенных чипов; `.folder-hero` имя 26 (24 ≤899), плитка 56; `EmptyState` — 4 вида, padding 48/24, заголовок 18 |
+| Фильтры | `RulesSearch` 44 px/14 px; поповер `.filters__panel` (fixed, ширина `min(420px, ширина приложения − 24)`, высота до 520 px/доступного места (CSS стартует с `min(70dvh, 520px)`), r16, padding 14, `pop-in` 200 мс, `z-drawer`), группы `domain`/`applies_to`/`constraint_metrics`/`tags`, до 10 значений (12 тегов), активные чипы, «Сбросить всё» |
 | Drawer | портал в `.app-window`; `.drawer` absolute inset 0, `--z-drawer: 45`; панель слева 400 px (100% ≤899); slide 240 мс, veil 220 мс, выход 220 мс; `aria-modal`, focus-trap, Esc, подложка, `body.overflow`, `html[data-drawer]`; заголовок 20 px; `TreeNode` min-height 42, label 40 |
 | Движение | `enter-up` 260 мс + stagger 40 мс; hover/active 200–220 мс; `card[data-lift]` −2 px/220 мс; `modal-in` 220; `menu-in` 200; `tip-in` 180; `bar-grow` 280; `folders-panel-in` 240; `pop-in` 200; `.skeleton` 1.1 с; `mic-pulse` 1.2 с ×3; `prefers-reduced-motion` → 0.01 мс |
 | Фокус | `:focus-visible { outline: 2px solid var(--text); outline-offset: 2px }` |
-| Запреты | нет `box-shadow`/`backdrop-filter`/`text-shadow` в стилях и компонентах; в TSX нет `#hex`/`rgb`/`hsl`; единственные сырые цвета — две `rgba`-строки диагональной сетки холста в `shell.css` (наследие v1) |
+| Запреты | нет `box-shadow`/`backdrop-filter`/`text-shadow` в стилях и компонентах; в TSX нет `#hex`/`rgb`/`hsl`; единственные сырые цвета вне токенов — две `rgba`-строки неиспользуемой сетки холста в `shell.css` (наследие v1) |
 
 ## 6. Данные
 
@@ -236,18 +238,20 @@
   `pointer: coarse` (в `folders.css` при `hover: none` только показ действий).
 - Движение — только `transform`/`opacity`; `prefers-reduced-motion: reduce` обнуляет длительности и
   отключает `mic-pulse` (объявлен только при `no-preference`).
-- Адаптив: брейкпоинты 1439 (окно/внешние поля/шапка/окно), 899 (мобильная оболочка, рейл вниз, r24/6,
-  шапка 60, заголовок 28, main 14/14/18), 767 (внешние поля 16, карточки 16/18, имя папки 24, счётчик 26),
-  720 (скрыты поиск и текст профиля). Горизонтального скролла нет на 360/768/1024/1440 (скриншоты);
+- Адаптив: full-bleed на всех ширинах (внешних полей/рамки окна нет); 899 (мобильная оболочка, рейл вниз,
+  шапка 60, заголовок 28, main 14/14/18, имя папки 24), 767 (`.folders-page` gap 14, карточки 16/18,
+  счётчик 26), 720 (скрыты поиск и текст профиля). `.folder-grid` (min 360) — 1 колонка на 360, 1–2 на 768 (по доступной ширине), 2 на 1024, 3 на
+  1440; `.rules-grid` (min 390) — 1/1/2/3 колонки на 360/768/1024/1440. Горизонтального скролла нет на
+  360/768/1024/1440 (скриншоты);
   длинные строки обрезаются/переносятся, внутренние списки/легенды скроллятся.
 - Компактный Overview включается при `min-width: 900px` и `max-height: 820px` (сознательное сжатие:
   padding 16, метрики 34, скрытие `.assist__meta`); на 1024×768 он активен.
 
 ## 8. Критерии приёмки
 
-- **AC1. Палитра и оболочка.** Тёмные токены Overview сохранены; светлой темы нет; фактические размеры:
-  рейл 60, шапка 68 (60 ≤899), окно r28/8 (r24/6 ≤899), карточка r18; внешние поля 64/32/16 (≥1440 /
-  768–1439 / ≤767); `--z-drawer: 45`; отступления от прежних 57/60/30/9 согласованы.
+- **AC1. Палитра и оболочка.** Тёмные токены Overview сохранены; светлой темы нет; приложение full-bleed:
+  `.app-shell` без полей/центрирования, `.app-window` 100% × `100dvh`, без рамки и радиуса; токены
+  внешние поля, рамка и радиус окна удалены; рейл 60, шапка 68 (60 ≤899), карточка r18; `--z-drawer: 45`.
 - **AC2. Типографика.** H1 30 (28 ≤899); заголовки виджетов/карточек 16 (исключения: `.folder-card__name`
   17, `.empty-state__title`/заголовок модалки 18, `.drawer__title` 20, имя папки 26/24 на ≤899); метрики 38
   (34 в компактном Overview); body 14; подписи 11–12; `font-size` 8–10 px в стилях отсутствуют; веса ≤600;
@@ -270,11 +274,11 @@
 - **AC7. Экран папки.** Крошки «Все папки → …» (`aria-current`), имя 26/24, `Badge` like/dislike по
   загруженным (limit 200), общий счётчик `node.total_count`, действия (дерево, схема, подпапка,
   переименовать, удалить); сегмент полярности со счётчиками и клиентской фильтрацией; чип «Только жёсткие»
-  (`level=hard`); `.rules-grid` auto-fill 390 (на 1440 — 2 колонки, жёсткого лимита в 2 нет);
+  (`level=hard`); `.rules-grid` auto-fill 390 (на 1440 — 3 колонки, жёсткого лимита нет);
   `PreferenceCard` сохранена; `EmptyState` 4 вида; скелетоны/ошибка; `pm:changed` обновляет всё.
 - **AC8. Фильтры.** Поповер `role="dialog"` с группами `domain`/`applies_to`/`constraint_metrics`/`tags`
   и реальными `count` из `/api/facets(scope)` (до 10/12 значений), позиционирование относительно
-  `.app-window` (ширина `min(420px, окно − 24)`, высота ≤520 px/доступного места, переворот, фокус в панель, Esc/клик снаружи/кнопки);
+  `.app-window` (ширина `min(420px, ширина приложения − 24)`, высота ≤520 px/доступного места, переворот, фокус в панель, Esc/клик снаружи/кнопки);
   активные чипы снимают фильтр; «Сбросить всё» очищает фильтры, поиск и полярность; счётчик
   `count из total`; `q` в `/api/facets` не уходит.
 - **AC9. Drawer.** Кнопка «Дерево папок» в корне и шапке папки; `FolderDrawer` — портал в `.app-window`,
@@ -291,20 +295,22 @@
   логин (390/32, H1 28), шапка/рейл/подвал, `PreferenceCard` (включая новые классы `pref-card__*`,
   `pref-polarity`, `pref-level`) — в новой шкале; поведение сохранено.
 - **AC12. Адаптив и доступность.** 360/768/1024/1440 без горизонтального скролла; карточки папок
-  auto-fill 290 (1 на 360, 2 на 768, 3 на 1440), правила auto-fill 390 (1 на 360/768, 2 на 1024/1440); поповер/ drawer не
-  выходят за окно; `focus-visible` 2 px; aria/клавиатура; `hover: none` — действия видны.
+  auto-fill 360 (1 на 360, 1–2 на 768, 2 на 1024, 3 на 1440), правила auto-fill 390 (1 на 360/768,
+  2 на 1024, 3 на 1440); поповер/drawer не выходят за пределы приложения; `focus-visible` 2 px; aria/клавиатура;
+  `hover: none` — действия видны.
 - **AC13. Ограничения.** Иконки только `Icon`/`Decor`; новых иконок нет (9 отсутствующих в `missing.json`);
-  цвета — токены (raw rgba только сетка `shell.css`); новых npm-зависимостей нет; в новых файлах нет
+  цвета — токены (raw rgba только неиспользуемая сетка холста в `shell.css`); новых npm-зависимостей нет; в новых файлах нет
   комментариев; `packages/core`, `apps/api`, `apps/mcp`, `apps/backup`, `.env`, compose не изменены.
 - **AC14. Проверки.** `cd apps/web && npx tsc -p tsconfig.json --noEmit` — exit 0;
   `npx vitest run` — 5 файлов / 37 тестов, exit 0; `npx eslint src` — exit 0;
   `npm run build -w @preference-memory/web` — exit 0; `npm run lint` — exit 0 (подтверждено лидом; vitest
   перепроверен). Скриншоты 1024×768, 1440×900, 390×844 (Overview, корень «Папки», папка с правилами,
   открытое дерево, «Все правила») сняты и просмотрены; горизонтального скролла нет.
-- **AC15. Документация и скриншоты.** `docs/frontend.md` описывает фактическое состояние v2 (без «в работе»);
+- **AC15. Документация, скриншоты и full-bleed.** `docs/frontend.md` описывает фактическое состояние v2 (без «в работе»);
   `MAP.md`, `STRUCTURE.md` содержат новые файлы и не упоминают `PolarityColumn`; `README.md` и `MAP.md`
   ссылаются на 10 новых файлов `docs/screenshots/`; старые шесть снимков и ссылки на них удалены; ссылки и
-  пути проверены скриптом.
+  пути проверены скриптом; `docs/frontend.md`, `MAP.md`, `STRUCTURE.md` описывают full-bleed и скрытый
+  `.canvas`.
 
 ## 9. Файлы, затронутые изменением (фактически)
 

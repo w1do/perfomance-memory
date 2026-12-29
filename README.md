@@ -7,7 +7,7 @@ ChatGPT) читают правила через MCP-сервер.
 
 ## Демо
 
-> Скриншоты — текущий тёмный интерфейс с полировкой UI/UX v2 (10 снимков: 1440×900 и 390×844).
+> Скриншоты — текущий тёмный full-bleed интерфейс с полировкой UI/UX v2 (10 снимков: 1440×900 и 390×844).
 > Описание интерфейса — [docs/frontend.md](docs/frontend.md); OpenSpec —
 > [openspec/changes/folders-premium-ux/](openspec/changes/folders-premium-ux/proposal.md) (реализовано, на
 > приёмке), предыдущее изменение — [dashboard-overview-redesign](openspec/changes/dashboard-overview-redesign/proposal.md).
