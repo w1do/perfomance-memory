@@ -1,13 +1,12 @@
-/* База и оболочка: html/body, заголовки, фокус, .app-main, шапка-стекло и подвал. Токены — tokens*.css. */
 @layer base {
   html {
-    background: var(--color-bg);
+    background: var(--canvas-1);
   }
   body {
     margin: 0;
     min-height: 100vh;
     background: transparent;
-    color: var(--color-text);
+    color: var(--text);
     font-family: var(--font-body);
     font-size: var(--text-body);
     line-height: var(--leading-normal);
@@ -22,8 +21,23 @@
     letter-spacing: var(--tracking-heading);
     margin: 0;
   }
+  h1 {
+    font-size: var(--text-h1);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  h2 {
+    font-size: var(--text-h3);
+    font-weight: 500;
+  }
+  h3 {
+    font-size: var(--text-h3);
+  }
+  p {
+    margin: 0;
+  }
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--text);
     outline-offset: 2px;
   }
   button {
@@ -32,62 +46,68 @@
   button:disabled {
     cursor: not-allowed;
   }
+  ::selection {
+    background: var(--blue);
+    color: var(--bg);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-strong) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
 }
 
 @layer components {
-  .app-main {
-    inline-size: 100%;
-    padding-inline: var(--gutter);
-    padding-block: var(--space-sm) var(--space-xl);
+  .skeleton {
+    background: var(--surface-2);
+    border-radius: 10px;
+    animation: skeleton-pulse 1.1s ease-in-out infinite alternate;
   }
-  @media (max-width: 767px) {
-    .app-main--dock {
-      padding-block-end: calc(112px + env(safe-area-inset-bottom));
-    }
+  .enter {
+    animation: enter-up 260ms var(--motion-easing) backwards;
+    animation-delay: calc(var(--i, 0) * var(--motion-stagger));
   }
+  .veil-in {
+    animation: veil-in 200ms ease-out backwards;
+  }
+}
 
-  .app-header {
-    --color-muted: var(--color-muted-strong);
-    position: sticky;
-    top: 0;
-    z-index: var(--z-header);
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    block-size: var(--header-h);
-    padding-inline: var(--gutter);
-    border-bottom: 1px solid transparent;
-    background: transparent;
-    transition:
-      background-color var(--motion-duration) var(--motion-easing),
-      border-color var(--motion-duration) var(--motion-easing),
-      box-shadow var(--motion-duration) var(--motion-easing);
+@keyframes skeleton-pulse {
+  from {
+    opacity: 0.45;
   }
-  .app-header[data-scrolled] {
-    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
-    border-bottom-color: color-mix(in srgb, var(--color-border-strong) 60%, transparent);
-    box-shadow: var(--shadow-sm);
-  }
-  @media (prefers-reduced-transparency: reduce) {
-    .app-header[data-scrolled] {
-      background: var(--color-surface);
-      -webkit-backdrop-filter: none;
-      backdrop-filter: none;
-    }
-  }
+}
 
-  .app-footer {
-    --color-muted: var(--color-muted-strong);
-    inline-size: 100%;
-    padding: var(--space-lg) var(--gutter);
-    font-size: var(--text-caption);
-    color: var(--color-text-secondary);
+@keyframes enter-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
-  @media (max-width: 767px) {
-    .app-main--dock + .app-footer {
-      padding-block-end: calc(112px + env(safe-area-inset-bottom));
-    }
+}
+
+@keyframes veil-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

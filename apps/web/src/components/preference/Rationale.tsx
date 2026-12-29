@@ -1,14 +1,10 @@
-/**
- * «Почему» и пример «так / не так»: просмотр в карточке (только заполненное) и поля правки.
- * Модель заполняет их только со слов пользователя, поэтому чаще всего они пусты — и не показываются.
- */
 import type { Rationale } from '../../lib/types';
 import { Field } from '../Field';
 
 export function RationaleView({ r }: { r: Rationale }) {
   if (!r.why && !r.example_good && !r.example_bad) return null;
   return (
-    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-[15px] leading-relaxed">
+    <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-[14px] leading-relaxed">
       {r.why && (
         <>
           <dt className="eyebrow pt-0.5">почему</dt>

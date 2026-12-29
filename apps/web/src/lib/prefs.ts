@@ -1,7 +1,3 @@
-/**
- * Настройки интерфейса в localStorage. Все обращения в try/catch: без хранилища значения живут
- * в памяти до перезагрузки, интерфейс работает. Запись шлёт событие 'pm:prefs'.
- */
 import { useSyncExternalStore } from 'react';
 
 export type PrefKey =
@@ -10,7 +6,8 @@ export type PrefKey =
   | 'pm.mcp.open'
   | 'pm.mcp.copied'
   | 'pm.visited.folders'
-  | 'pm.dock.bubble';
+  | 'pm.dock.bubble'
+  | 'pm.account';
 
 export const PREFS_EVENT = 'pm:prefs';
 const memory = new Map<PrefKey, string | null>();
@@ -29,7 +26,7 @@ export function writePref(k: PrefKey, v: string | null): void {
     if (v === null) localStorage.removeItem(k);
     else localStorage.setItem(k, v);
   } catch {
-    // хранилище недоступно — значение остаётся в памяти
+    memory.set(k, v);
   }
   window.dispatchEvent(new CustomEvent(PREFS_EVENT, { detail: k }));
 }
@@ -43,11 +40,26 @@ function subscribe(onChange: () => void) {
   };
 }
 
-/** Текущее значение настройки; компонент перерисуется при любой записи. */
 export function usePref(k: PrefKey): string | null {
   return useSyncExternalStore(
     subscribe,
     () => readPref(k),
     () => null,
   );
+}
+
+export function writeAccountEmail(email: string): void {
+  try {
+    localStorage.setItem('pm.account', email);
+  } catch {
+    memory.set('pm.account', email);
+  }
+}
+
+export function readAccountEmail(): string | null {
+  try {
+    return localStorage.getItem('pm.account');
+  } catch {
+    return memory.get('pm.account') ?? null;
+  }
 }

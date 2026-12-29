@@ -1,10 +1,9 @@
-/* Краска роли (data-role="<Tone>"): --r основной, --r-soft мягкий, --r-ink текст AA. Токены --role-* (tokens*.css). */
 @layer components {
   :root,
   [data-role='accent'] {
     --r: var(--color-accent);
     --r-soft: var(--color-accent-soft);
-    --r-ink: var(--color-accent-deep);
+    --r-ink: var(--color-accent-bright);
   }
   [data-role='like'] {
     --r: var(--role-like);

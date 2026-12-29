@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { decorUrl } from '../lib/assets';
 
-/** Small warehouse shape (decorative, aria-hidden), tinted with a token colour. */
 export function Decor({
   name,
   className = '',
@@ -14,15 +13,8 @@ export function Decor({
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute block bg-current ${className}`}
-      style={
-        {
-          maskImage: `url("${url}")`,
-          maskSize: 'contain',
-          maskRepeat: 'no-repeat',
-          maskPosition: 'center',
-        } as CSSProperties
-      }
+      className={`decor ${className}`}
+      style={{ '--decor': `url("${url}")` } as CSSProperties}
     />
   );
 }

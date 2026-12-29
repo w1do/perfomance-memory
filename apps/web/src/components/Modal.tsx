@@ -1,10 +1,5 @@
-/**
- * Модальное окно: портал в body (z --z-modal), затемнение --backdrop с blur(6px) и .veil-in, панель — Card opaque
- * с blur-in; окно по центру, содержимое прокручивается, кнопки `footer` закреплены внизу. Esc, фокус, html[data-modal].
- */
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
-import type { Icon3DName } from '../lib/assets';
 import type { Tone } from '../lib/roles';
 import { Icon } from './Icon';
 import { Card } from './ui/Card';
@@ -18,17 +13,14 @@ export function Modal({
   children,
   footer,
   size = 'md',
-  icon3d,
   tone,
 }: {
   title: string;
   eyebrow?: string;
   onClose: () => void;
   children: ReactNode;
-  /** кнопки действий, закреплённые внизу (видны, пока прокручивается содержимое) */
   footer?: ReactNode;
   size?: 'md' | 'lg';
-  icon3d?: Icon3DName;
   tone?: Tone;
 }) {
   const titleId = useId();
@@ -57,9 +49,9 @@ export function Modal({
   }, [onClose]);
 
   return createPortal(
-    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-sm">
+    <div className="fixed inset-0 z-[var(--z-modal)] flex items-center justify-center p-3">
       <div
-        className="veil-in absolute inset-0 bg-[var(--backdrop)] backdrop-blur-[6px]"
+        className="veil-in absolute inset-0 bg-[var(--backdrop)]"
         aria-hidden="true"
         onMouseDown={onClose}
       />
@@ -70,18 +62,15 @@ export function Modal({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        variant="opaque"
         tone={tone}
-        icon3d={icon3d}
-        icon3dSize="sm"
         reveal={false}
         lift={false}
-        className={`blur-in flex max-h-[calc(100dvh-2*var(--space-sm))] w-full flex-col shadow-lg outline-none before:hidden ${WIDTH[size]}`}
+        className={`modal-panel flex max-h-[calc(100dvh-2*var(--space-md))] w-full flex-col outline-none ${WIDTH[size]}`}
       >
-        <div className="card-head mb-md flex shrink-0 items-start gap-3 pe-[calc(var(--s3d,0px)*0.75)]">
+        <div className="card-head mb-4 flex shrink-0 items-start gap-4">
           <div className="min-w-0 flex-1">
             {eyebrow && <div className="eyebrow">{eyebrow}</div>}
-            <h2 id={titleId} className="text-h3 break-words">
+            <h2 id={titleId} className="mt-1 text-[18px] font-medium break-words">
               {title}
             </h2>
           </div>
@@ -89,9 +78,9 @@ export function Modal({
             <Icon name="close" />
           </button>
         </div>
-        <div className="-mx-md min-h-0 flex-1 overflow-y-auto px-md pb-1">{children}</div>
+        <div className="-mx-5 min-h-0 flex-1 overflow-y-auto px-5 pb-1">{children}</div>
         {footer && (
-          <div className="mt-md flex shrink-0 flex-wrap gap-2 border-t border-border pt-md">
+          <div className="mt-5 flex shrink-0 flex-wrap gap-2 border-t border-border pt-5">
             {footer}
           </div>
         )}

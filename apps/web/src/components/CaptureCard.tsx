@@ -1,124 +1,121 @@
-/**
- * Hero «Скажите, что вы любите» (акцент 1): стекло, постоянная бегущая обводка, пол со сканом,
- * 3D-облачко у иллюстрации. Логика — capture/useCapture; стили — styles/hero.css (токены frost-01).
- */
-import { useRef, type CSSProperties } from 'react';
+import { useRef } from 'react';
 import { useAsync } from '../hooks/useAsync';
 import { api } from '../lib/api';
-import '../styles/hero.css';
-import { ExampleChips } from './capture/ExampleChips';
-import { HeroDecor } from './capture/HeroDecor';
+import { emit, FILL_CAPTURE_EVENT, HELP_OPEN_EVENT, useWindowEvent } from '../lib/events';
 import { MicButton } from './capture/MicButton';
-import { MobileMicDock } from './capture/MobileMicDock';
 import { PipelineSteps } from './capture/PipelineSteps';
 import { mmss, useCapture } from './capture/useCapture';
-import { Icon3D } from './fx/Icon3D';
-import { Illustration } from './Illustration';
 import { PreviewModal } from './PreviewModal';
 import { Card } from './ui/Card';
-import { Tip } from './ui/Tip';
+import { Icon } from './Icon';
+import { plural, RULES } from './home/plural';
 
-const illustrationStyle = {
-  '--illustration-bg': 'color-mix(in srgb, var(--color-surface) 85%, transparent)',
-} as CSSProperties & Record<`--${string}`, string>;
-
-export function CaptureCard({ className = '', index = 1 }: { className?: string; index?: number }) {
+export function CaptureCard({ className = '', index = 4 }: { className?: string; index?: number }) {
   const c = useCapture();
   const { data: stats } = useAsync(api.stats, []);
   const first = stats?.total === 0;
   const inputRef = useRef<HTMLInputElement>(null);
 
+  useWindowEvent(FILL_CAPTURE_EVENT, (e) => {
+    const text = (e as CustomEvent<{ text?: string }>).detail?.text;
+    if (typeof text !== 'string') return;
+    c.setText(text);
+    inputRef.current?.focus();
+  });
+  const total = stats?.total ?? 0;
+  const like = stats?.like ?? 0;
+  const dislike = stats?.dislike ?? 0;
+  const folders = stats?.folders ?? 0;
+  const projects = stats?.projects ?? 0;
+
+  const summary =
+    total === 0
+      ? 'Пока пусто. Скажите первое правило голосом или текстом.'
+      : `${total} ${plural(total, RULES)}: люблю ${like}, не люблю ${dislike}. Скажите новое — голосом или текстом.`;
+
+  const status = c.recording ? `${mmss(c.rec.seconds)} · ${c.hint}` : c.hint;
+
   return (
     <Card
-      as="section"
-      variant="glass"
-      accent
-      tone="accent"
+      className={`assist ${className}`}
       index={index}
-      icon3d="capture"
-      icon3dSize="sm"
-      float
-      className={`hero ${className}`}
-      aria-labelledby="hero-title"
       data-recording={c.recording || undefined}
-      deco={<HeroDecor />}
+      aria-labelledby="capture-title"
     >
-      <div className="hero-grid">
-        <div className="flex min-w-0 flex-col gap-md">
-          <div className="eyebrow">Голос → память</div>
-          <h1 id="hero-title" className="hero-title blur-in text-h2 md:text-h1">
-            Скажите, что вы <em className="text-accent not-italic">любите</em>
-          </h1>
-          <p className="m-0 max-w-text text-lead text-text-2">
-            Одна фраза — и правило ляжет в нужную папку, а ваши агенты будут его соблюдать.
-          </p>
+      <div className="assist__head">
+        <h2 id="capture-title" className="assist__title">
+          <Icon name="ai" className="assist__mark" />
+          Как я могу помочь?
+        </h2>
+        <button
+          type="button"
+          className="round-btn"
+          aria-label="Подсказки"
+          title="Подсказки"
+          onClick={() => emit(HELP_OPEN_EVENT)}
+        >
+          <Icon name="ai" />
+        </button>
+      </div>
 
-          <div className="hidden flex-wrap items-center gap-md md:flex">
-            <MicButton capture={c} first={first} />
-            <div className="flex flex-col">
-              <span className="mono text-lead tabular-nums" aria-live="polite">
-                {mmss(c.rec.seconds)}
+      <p className="assist__summary" title={summary}>
+        {summary}
+      </p>
+
+      <div className="assist__stats">
+        <div className="mini-stat">
+          <span className="mini-stat__label">Правил</span>
+          <span className="mini-stat__row">
+            <span className="mini-stat__value">{stats ? total : '—'}</span>
+            {stats && (
+              <span className="mini-stat__chip mini-stat__chip--green" title={`Люблю: ${like}`}>
+                люблю
               </span>
-              <span className="text-caption text-text-2">{c.hint}</span>
-            </div>
-          </div>
-
-          {(c.rec.state === 'denied' || c.rec.state === 'unsupported') && (
-            <p className="m-0 text-caption text-text-2 md:hidden">{c.hint}</p>
-          )}
-          <PipelineSteps active={c.activeStep} />
+            )}
+          </span>
         </div>
-
-        <div className="hero-art">
-          <Illustration
-            name="hero"
-            data-depth="md"
-            className="blur-in text-text"
-            style={illustrationStyle}
-            label="Иллюстрация: мозг учится"
-          />
-          <Icon3D name="capture" placement="free" float className="hero-bubble" />
-        </div>
-        {/* поле и примеры — на всю ширину hero, чтобы подсказка в поле читалась целиком */}
-        <div className="flex min-w-0 flex-col gap-sm md:col-span-2">
-          <form
-            className="flex flex-col gap-2 sm:flex-row"
-            onSubmit={(e) => {
-              e.preventDefault();
-              c.submitText();
-            }}
-          >
-            <input
-              ref={inputRef}
-              className="input"
-              value={c.text}
-              onChange={(e) => c.setText(e.target.value)}
-              placeholder="…или напишите: «не люблю, когда файл больше 100 строк»"
-              aria-label="Фраза текстом"
-            />
-            <Tip content="Без голоса: текст сразу идёт на обогащение">
-              {(t) => (
-                <button
-                  {...t}
-                  className="btn btn-ghost shrink-0 self-start sm:self-auto"
-                  disabled={!c.text.trim() || c.busy}
-                >
-                  Разобрать
-                </button>
-              )}
-            </Tip>
-          </form>
-
-          <ExampleChips
-            onPick={(t) => {
-              c.setText(t);
-              inputRef.current?.focus();
-            }}
-          />
+        <div className="mini-stat">
+          <span className="mini-stat__label">Папок</span>
+          <span className="mini-stat__row">
+            <span className="mini-stat__value">{stats ? folders : '—'}</span>
+            {stats && (
+              <span className="mini-stat__chip mini-stat__chip--blue">проекты {projects}</span>
+            )}
+          </span>
         </div>
       </div>
 
-      <MobileMicDock capture={c} first={first} />
+      <form
+        className="assist__form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          c.submitText();
+        }}
+      >
+        <input
+          ref={inputRef}
+          className="assist__input"
+          value={c.text}
+          onChange={(e) => c.setText(e.target.value)}
+          placeholder="Новое правило…"
+          aria-label="Фраза правилом"
+        />
+        <button
+          type="submit"
+          className="assist__send"
+          disabled={!c.text.trim() || c.busy}
+          aria-label="Разобрать"
+          title="Разобрать"
+        >
+          <Icon name="upload" />
+        </button>
+        <MicButton capture={c} first={first} />
+      </form>
+
+      <div className="assist__meta" aria-live="polite">
+        <span className="assist__status">{status}</span>
+        {c.activeStep !== null && <PipelineSteps active={c.activeStep} />}
+      </div>
 
       {c.preview && (
         <PreviewModal

@@ -73,5 +73,86 @@
       "decor/cta-icons/extrude — полный перебор 40 поводов (assets_search kind:decor style:mono-black, запросы «cta icons extrude», «микрофон голос запись ракета папка»)",
       "нет повода plug/connect/server; для MCP взят extrude-bolt (запас extrude-send)"
     ]
+  },
+  {
+    "key": "home",
+    "kind": "icon",
+    "tried": [
+      "search: \"home house overview\"",
+      "search: \"дом главная обзор\"",
+      "get: icons/ — ключа home нет; обзор в рейле заменён на project"
+    ]
+  },
+  {
+    "key": "bell",
+    "kind": "icon",
+    "tried": [
+      "search: \"bell notification ring\"",
+      "search: \"колокольчик уведомления\"",
+      "get: icons/ — ключа bell нет; уведомления/подсказки заменены на chat"
+    ]
+  },
+  {
+    "key": "logo",
+    "kind": "icon",
+    "tried": [
+      "search: \"logo mark brand butterfly hourglass\"",
+      "search: \"знак логотип бабочка песочные часы\"",
+      "get: icons/ — отдельного logo нет; в рейле и входе выбран decor-1"
+    ]
+  },
+  {
+    "key": "sparkle",
+    "kind": "icon",
+    "tried": [
+      "search: \"sparkle magic star ai\"",
+      "search: \"искра волшебство магия\"",
+      "get: icons/ — ключа sparkle нет; заменено на ai"
+    ]
+  },
+  {
+    "key": "arrow-up",
+    "kind": "icon",
+    "tried": [
+      "search: \"arrow up send submit\"",
+      "search: \"стрелка вверх отправить\"",
+      "get: icons/ — ключа arrow-up нет; отправка заменена на upload"
+    ]
+  },
+  {
+    "key": "arrow-up-right",
+    "kind": "icon",
+    "tried": [
+      "search: \"arrow up right external link\"",
+      "search: \"стрелка вправо вверх внешняя ссылка\"",
+      "get: icons/ — ключа arrow-up-right нет; заменено на chevron-right с поворотом CSS"
+    ]
+  },
+  {
+    "key": "chevron-left",
+    "kind": "icon",
+    "tried": [
+      "search: \"chevron left arrow back\"",
+      "search: \"стрелка влево назад\"",
+      "get: icons/ — есть только chevron-right; стрелка влево сделана поворотом CSS"
+    ]
+  },
+  {
+    "key": "activity",
+    "kind": "icon",
+    "tried": [
+      "search: \"activity pulse chart heartbeat\"",
+      "search: \"активность пульс график\"",
+      "get: icons/ — ключа activity нет; активность заменена на clock"
+    ]
+  },
+  {
+    "key": "layers",
+    "kind": "icon",
+    "tried": [
+      "search: \"layers stack distribute\"",
+      "search: \"слои распределить\"",
+      "get: icons/ — ключа layers нет; распределение заменено на project"
+    ]
   }
 ]

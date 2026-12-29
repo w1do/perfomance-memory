@@ -28,13 +28,10 @@ export class ApiError extends Error {
   }
 }
 
-/** Fired on 401 so the shell can show the login screen. */
 export const AUTH_EVENT = 'pm:unauthorized';
-/** Fired after any successful mutation so views refresh. */
 export const CHANGE_EVENT = 'pm:changed';
 
 export interface RequestOptions {
-  /** не отправлять CHANGE_EVENT — для пакетных вызовов с одним событием в конце */
   silent?: boolean;
 }
 
@@ -92,7 +89,7 @@ export const api = {
       preview: { text: preview.text, enrichment: preview.enrichment },
       source,
     }),
-  list: (f: Filters & { limit?: number }) =>
+  list: (f: Filters & { limit?: number; cursor?: string }) =>
     request<{ items: { preference: Preference; score: number | null }[]; next: string | null }>(
       'GET',
       `/api/preferences${qs({ ...f })}`,

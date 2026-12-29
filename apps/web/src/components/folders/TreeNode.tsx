@@ -1,9 +1,4 @@
-/**
- * Узел дерева папок (.tree-row из folders.css): раскрытие, выбор, перетаскивание папок и правил,
- * «+ / ✎ / корзина» на hover и focus-within. Логика prompt/confirm и drag&drop — как была в FolderTree.
- */
 import { useState, type DragEvent } from 'react';
-import { api } from '../../lib/api';
 import type { FolderNode } from '../../lib/types';
 import { Icon } from '../Icon';
 
@@ -14,42 +9,28 @@ export type TreeActions = {
   onSelect: (path: string) => void;
   onDrop: (e: DragEvent, target: FolderNode) => void;
   onCreate: (parent: FolderNode) => void;
-  act: (fn: () => Promise<unknown>, ok: string) => Promise<void>;
+  onRename: (node: FolderNode) => void;
+  onRemove: (node: FolderNode) => void;
 };
 
 const tint = (name: string) =>
-  name === 'Люблю' ? 'text-like-ink' : name === 'Не люблю' ? 'text-dislike-ink' : 'text-muted';
+  name === 'Люблю' ? 'text-like-ink' : name === 'Не люблю' ? 'text-dislike-ink' : '';
 
 export function TreeNode({ n, ...a }: TreeActions & { n: FolderNode }) {
-  const { selected, onSelect, onDrop, onCreate, act } = a;
+  const { selected, onSelect, onDrop, onCreate, onRename, onRemove } = a;
   const key = n.path.join('/');
   const inSelected = selected !== null && (selected === key || selected.startsWith(`${key}/`));
   const [open, setOpen] = useState(n.depth === 1 || inSelected);
   const [over, setOver] = useState(false);
   const isSelected = selected === key;
 
-  const rename = () => {
-    const name = prompt('Новое имя папки', n.name);
-    if (name?.trim() && name.trim() !== n.name)
-      void act(() => api.updateFolder(n.id, { name: name.trim() }), 'Папка переименована');
-  };
-  const remove = () => {
-    const nonEmpty = n.total_count > 0 || n.children.length > 0;
-    const ok = confirm(
-      nonEmpty
-        ? `Удалить «${n.name}» вместе с вложенными папками и ${n.total_count} правилами?`
-        : `Удалить пустую папку «${n.name}»?`,
-    );
-    if (ok) void act(() => api.removeFolder(n.id, nonEmpty), 'Папка удалена');
-  };
-
   return (
     <li>
       <div
         className="tree-row group"
-        aria-current={isSelected || undefined}
+        aria-current={isSelected ? 'true' : undefined}
         data-drop={over || undefined}
-        style={{ paddingInlineStart: `${(n.depth - 1) * 14 + 2}px` }}
+        style={{ paddingInlineStart: `${(n.depth - 1) * 16 + 4}px` }}
         draggable
         onDragStart={(e) => {
           e.dataTransfer.setData(DRAG_FOLDER, n.id);
@@ -59,7 +40,9 @@ export function TreeNode({ n, ...a }: TreeActions & { n: FolderNode }) {
           e.preventDefault();
           setOver(true);
         }}
-        onDragLeave={() => setOver(false)}
+        onDragLeave={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOver(false);
+        }}
         onDrop={(e) => {
           setOver(false);
           e.stopPropagation();
@@ -67,40 +50,59 @@ export function TreeNode({ n, ...a }: TreeActions & { n: FolderNode }) {
         }}
       >
         <button
-          className="btn-icon h-7 w-7 shrink-0"
+          type="button"
+          className="btn-icon tree-row__toggle"
           aria-label={open ? 'Свернуть' : 'Развернуть'}
           aria-expanded={open}
           disabled={!n.children.length}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen((value) => !value)}
         >
           {n.children.length > 0 && (
             <Icon name={open ? 'chevron-down' : 'chevron-right'} className="tree-chevron" />
           )}
         </button>
-        <button
-          className="flex min-w-0 flex-1 items-center gap-2 py-1.5 text-left"
-          onClick={() => onSelect(key)}
-        >
-          <Icon name={isSelected ? 'folder-open' : 'folder'} className={tint(n.name)} />
-          <span className={`truncate ${isSelected ? 'font-semibold' : ''}`}>{n.name}</span>
-          <span className="mono ml-auto text-caption text-muted">{n.total_count}</span>
+        <button type="button" className="tree-row__label" onClick={() => onSelect(key)}>
+          <Icon
+            name={isSelected ? 'folder-open' : 'folder'}
+            className={`tree-row__icon ${isSelected ? 'text-accent' : tint(n.name)}`}
+          />
+          <span className={`tree-row__name ${isSelected ? 'font-semibold' : ''}`}>{n.name}</span>
+          <span className="tree-row__count">{n.total_count}</span>
         </button>
-        <span className="hidden shrink-0 gap-0.5 group-focus-within:flex group-hover:flex">
-          <button className="btn-icon h-7 w-7" aria-label="Подпапка" onClick={() => onCreate(n)}>
+        <span className="tree-row__actions">
+          <button
+            type="button"
+            className="btn-icon tree-row__action"
+            aria-label="Подпапка"
+            title="Новая подпапка"
+            onClick={() => onCreate(n)}
+          >
             <Icon name="plus" />
           </button>
-          <button className="btn-icon h-7 w-7" aria-label="Переименовать" onClick={rename}>
+          <button
+            type="button"
+            className="btn-icon tree-row__action"
+            aria-label="Переименовать"
+            title="Переименовать"
+            onClick={() => onRename(n)}
+          >
             <Icon name="pencil" />
           </button>
-          <button className="btn-icon h-7 w-7" aria-label="Удалить папку" onClick={remove}>
+          <button
+            type="button"
+            className="btn-icon tree-row__action"
+            aria-label="Удалить папку"
+            title="Удалить папку"
+            onClick={() => onRemove(n)}
+          >
             <Icon name="trash" />
           </button>
         </span>
       </div>
       {open && n.children.length > 0 && (
         <ul className="m-0 list-none p-0">
-          {n.children.map((c) => (
-            <TreeNode key={c.id} n={c} {...a} />
+          {n.children.map((child) => (
+            <TreeNode key={child.id} n={child} {...a} />
           ))}
         </ul>
       )}

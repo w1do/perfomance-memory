@@ -1,7 +1,3 @@
-/**
- * Превью обогащения перед сохранением: Modal lg (3D new-entry, роль ai), bento в две колонки от 768 —
- * текст на всю ширину, поля правила и папки, ограничения; одна сплошная кнопка «Сохранить» закреплена внизу.
- */
 import { useMemo, useState } from 'react';
 import { api } from '../lib/api';
 import { resultMessage } from '../lib/saveMessage';
@@ -110,7 +106,6 @@ export function PreviewModal({
   return (
     <Modal
       size="lg"
-      icon3d="new-entry"
       tone="ai"
       eyebrow="Превью обогащения"
       title="Проверьте перед сохранением"

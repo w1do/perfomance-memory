@@ -1,4 +1,3 @@
-/** Редактор правила на месте карточки: Card opaque в краске полярности, поля Field, «Сохранить» / «Отмена». */
 import { useState } from 'react';
 import { api } from '../../lib/api';
 import type { Constraint, Level, Polarity, Preference, Rationale } from '../../lib/types';
@@ -53,7 +52,6 @@ export function PreferenceEditor({ p, onDone }: { p: Preference; onDone: () => v
   return (
     <Card
       as="article"
-      variant="opaque"
       tone={polarity}
       reveal={false}
       lift={false}

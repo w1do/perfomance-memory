@@ -1,100 +1,127 @@
-/**
- * Шапка на всю ширину: прозрачная, после прокрутки — стекло (.app-header[data-scrolled], base.css).
- * Навигация .seg; справа чип MCP (pin), «Подсказки», тема (текстом: иконки moon нет на складе), выход.
- */
+import { useState, type FormEvent } from 'react';
+import { useStatus } from '../hooks/useStatus';
 import { useHints } from '../hooks/useHints';
-import type { Route } from '../hooks/useRoute';
-import { useScrolled } from '../hooks/useScrolled';
-import type { Theme } from '../hooks/useTheme';
-import { emit, MCP_OPEN_EVENT } from '../lib/events';
-import { useMcpBarVisibility } from '../lib/mcpBarVisibility';
+import { readAccountEmail, usePref } from '../lib/prefs';
 import { Icon } from './Icon';
-import { HeaderLinks } from './brand/HeaderLinks';
-import { McpHeaderChip } from './mcp/McpHeaderChip';
 
 export function Header({
-  route,
-  navigate,
-  theme,
-  toggleTheme,
+  title,
+  onSearch,
+  onOpenHelp,
   onLogout,
 }: {
-  route: Route;
-  navigate: (r: Route) => void;
-  theme: Theme;
-  toggleTheme: () => void;
+  title: string;
+  onSearch: (query: string) => void;
+  onOpenHelp: () => void;
   onLogout: (() => void) | null;
 }) {
-  const scrolled = useScrolled(8);
+  const [query, setQuery] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const { data } = useStatus();
+  const links = data?.links;
   const hints = useHints();
-  const bar = useMcpBarVisibility();
-  const home = route.page === 'home';
-  const showChip = !home || bar !== 'visible';
-  const openMcp = () => {
-    if (home) return emit(MCP_OPEN_EVENT);
-    navigate({ page: 'home' });
-    window.setTimeout(() => emit(MCP_OPEN_EVENT), 60);
+  const visited = usePref('pm.visited.folders') === '1';
+  const copied = usePref('pm.mcp.copied') === '1';
+  const notifDot = !hints.hidden && (!visited || !copied);
+  const email = readAccountEmail();
+  const name = email ? (email.split('@')[0] ?? email) : 'Личная память';
+  const mail = email ?? 'профиль без входа';
+  const initial = (name.trim().charAt(0) || 'П').toUpperCase();
+  const hasMenu = Boolean(links?.studio || links?.telegram || links?.contact || onLogout);
+
+  const submit = (e: FormEvent) => {
+    e.preventDefault();
+    const q = query.trim();
+    if (q) onSearch(q);
   };
 
   return (
-    <header className="app-header" data-scrolled={scrolled || undefined}>
-      <a
-        href="/"
-        className="mr-auto flex min-w-0 items-center gap-2 font-heading text-lead font-bold tracking-heading text-text no-underline"
-        onClick={(e) => (e.preventDefault(), navigate({ page: 'home' }))}
-      >
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm bg-accent text-accent-contrast">
-          <Icon name="ai" />
-        </span>
-        <span className="hidden truncate lg:inline">Память предпочтений</span>
-      </a>
-      <nav className="seg" aria-label="Разделы">
+    <header className="app-header">
+      <h1 className="header__title">{title}</h1>
+      <div className="header__right">
+        <form className="search-pill" role="search" onSubmit={submit}>
+          <Icon name="search" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Поиск"
+            aria-label="Поиск по правилам"
+          />
+        </form>
+
+        <div
+          className="user"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenuOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setMenuOpen(false);
+          }}
+        >
+          <button
+            type="button"
+            className="user__chip"
+            aria-haspopup={hasMenu ? 'menu' : undefined}
+            aria-expanded={hasMenu ? menuOpen : undefined}
+            onClick={() => hasMenu && setMenuOpen((v) => !v)}
+          >
+            <span className="user__avatar" aria-hidden="true">
+              {initial}
+            </span>
+            <span className="user__text">
+              <span className="user__name">{name}</span>
+              <span className="user__mail">{mail}</span>
+            </span>
+            <span className="user__chevron" aria-hidden="true">
+              <Icon name="chevron-down" className="icon--plain" />
+            </span>
+          </button>
+          {menuOpen && hasMenu && (
+            <div className="user__menu" role="menu">
+              {links?.studio && (
+                <a href={links.studio} target="_blank" rel="noopener noreferrer" role="menuitem">
+                  Сайт студии
+                </a>
+              )}
+              {links?.telegram && (
+                <a href={links.telegram} target="_blank" rel="noopener noreferrer" role="menuitem">
+                  Группа в Telegram
+                </a>
+              )}
+              {links?.contact && (
+                <a href={links.contact} target="_blank" rel="noopener noreferrer" role="menuitem">
+                  Связаться со мной
+                </a>
+              )}
+              {links?.contact && onLogout && <span className="user__menu-sep" aria-hidden="true" />}
+              {onLogout && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    onLogout();
+                  }}
+                >
+                  Выйти
+                </button>
+              )}
+            </div>
+          )}
+        </div>
+
         <button
           type="button"
-          className="seg__item"
-          aria-current={home ? 'page' : undefined}
-          onClick={() => navigate({ page: 'home' })}
+          className="bell"
+          aria-label="Подсказки и уведомления"
+          title="Подсказки"
+          onClick={onOpenHelp}
         >
-          Главная
+          <Icon name="chat" />
+          {notifDot && <span className="bell__dot" aria-hidden="true" />}
         </button>
-        <button
-          type="button"
-          className="seg__item"
-          aria-current={!home ? 'page' : undefined}
-          onClick={() => navigate({ page: 'folders', path: null })}
-        >
-          Папки
-        </button>
-      </nav>
-      {showChip && (
-        <span className="hidden md:inline-flex">
-          <McpHeaderChip onOpen={openMcp} />
-        </span>
-      )}
-      <HeaderLinks />
-      {home && hints.hidden && (
-        <button
-          type="button"
-          className="btn btn-ghost btn-sm hidden sm:inline-flex"
-          onClick={hints.show}
-        >
-          Подсказки
-        </button>
-      )}
-      <button
-        type="button"
-        className="btn btn-ghost btn-sm"
-        onClick={toggleTheme}
-        aria-label={theme === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему'}
-      >
-        {theme === 'dark' && <Icon name="sun" />}
-        <span className="text-caption">{theme === 'dark' ? 'Светлая' : 'Тёмная'}</span>
-      </button>
-      {onLogout && (
-        <button type="button" className="btn-icon" onClick={onLogout} aria-label="Выйти">
-          <Icon name="logout" />
-        </button>
-      )}
+      </div>
     </header>
   );
 }

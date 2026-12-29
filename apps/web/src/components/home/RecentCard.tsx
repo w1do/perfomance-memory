@@ -1,73 +1,91 @@
-/**
- * Последние записи (роль ui, 3D-часы): строки .row-item — точка полярности, фраза в одну строку,
- * дата и путь папки. Пусто — кнопка «К микрофону» (FOCUS_MIC_EVENT). Токены frost-01.
- */
 import { useAsync } from '../../hooks/useAsync';
 import { api } from '../../lib/api';
+import { relativeDay, scoreOf, shortDate } from '../../lib/activity';
 import { emit, FOCUS_MIC_EVENT } from '../../lib/events';
-import { formatDate } from '../Badges';
+import { Icon } from '../Icon';
 import { Card } from '../ui/Card';
-import { CardHeader } from './CardHeader';
 
 export function RecentCard({
   className = '',
-  index = 4,
+  index = 3,
   onOpenFolder,
+  onOpenAllRules,
 }: {
   className?: string;
   index?: number;
-  onOpenFolder: (path: string) => void;
+  onOpenFolder: (path: string | null) => void;
+  onOpenAllRules: () => void;
 }) {
-  const { data } = useAsync(() => api.list({ limit: 6 }), []);
-  const items = data?.items ?? [];
+  const { data, error } = useAsync(() => api.list({ limit: 6 }), []);
+  const { data: stats } = useAsync(api.stats, []);
+  const items = data?.items.map((item) => item.preference) ?? [];
+  const score = stats ? scoreOf(stats.like, stats.dislike) : 0;
+  const filled = Math.round(score / 5);
 
   return (
-    <Card
-      tone="ui"
-      icon3d="recent"
-      icon3dSize="lg"
-      index={index}
-      lift
-      className={`flex flex-col ${className}`}
-      aria-labelledby="recent-title"
-    >
-      <CardHeader id="recent-title" eyebrow="Последние записи" title="Что вы сказали недавно" />
-      {items.length === 0 ? (
-        <div className="flex flex-col items-start gap-sm">
-          <p className="m-0 text-text-2">Пока пусто. Скажите первую фразу — она появится здесь</p>
-          <button
-            type="button"
-            className="btn btn-ghost btn-sm"
-            onClick={() => emit(FOCUS_MIC_EVENT)}
-          >
-            К микрофону
-          </button>
+    <Card className={`recent ${className}`} index={index} aria-labelledby="recent-title">
+      <div className="recent__head">
+        <h2 id="recent-title" className="recent__title">
+          Последние правила
+        </h2>
+        <button
+          type="button"
+          className="recent__add"
+          aria-label="Добавить правило"
+          title="Добавить правило"
+          onClick={() => emit(FOCUS_MIC_EVENT)}
+        >
+          <Icon name="plus" />
+        </button>
+      </div>
+
+      <div className="recent__score" title="Доля правил «люблю» среди всех правил">
+        <span className="recent__score-label">Индекс любви</span>
+        <span className="score-bars" aria-hidden="true">
+          {Array.from({ length: 20 }, (_, i) => (
+            <span key={i} className="score-bars__bar" data-on={i < filled || undefined} />
+          ))}
+        </span>
+        <span className="recent__score-value">{stats ? score : '—'}</span>
+      </div>
+
+      {data === null ? (
+        error ? (
+          <div className="recent__empty">{error}</div>
+        ) : (
+          <div className="recent__skeleton" aria-hidden="true">
+            <span className="skeleton" />
+            <span className="skeleton" />
+            <span className="skeleton" />
+          </div>
+        )
+      ) : items.length === 0 ? (
+        <div className="recent__empty">
+          <span>Пока пусто — скажите первую фразу, и она появится здесь</span>
         </div>
       ) : (
-        <ul className="m-0 flex list-none flex-col gap-1 p-0">
-          {items.map(({ preference: p }) => (
+        <ul className="recent__list">
+          {items.map((p) => (
             <li key={p.id}>
               <button
                 type="button"
-                className="row-item w-full items-start text-left"
+                className="recent__row"
                 onClick={() => onOpenFolder(p.folder_path.join('/'))}
               >
-                <span
-                  aria-label={p.polarity === 'like' ? 'Люблю' : 'Не люблю'}
-                  role="img"
-                  className={`mt-2 h-2 w-2 shrink-0 rounded-full ${
-                    p.polarity === 'like' ? 'bg-like' : 'bg-dislike'
-                  }`}
-                />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="flex min-w-0 items-baseline gap-sm">
-                    <span className="min-w-0 flex-1 truncate text-text">{p.statement}</span>
-                    <span className="shrink-0 text-caption text-muted">
-                      {formatDate(p.updated_at)}
-                    </span>
+                <span className="recent__date">
+                  <span className="recent__day">{shortDate(p.updated_at)}</span>
+                  <span className="recent__ago">{relativeDay(p.updated_at)}</span>
+                </span>
+                <span className="recent__name" title={p.statement}>
+                  {p.statement}
+                </span>
+                <span className="recent__meta">
+                  <span className="status-pill" data-tone={p.polarity}>
+                    <span className="status-pill__dot" aria-hidden="true" />
+                    {p.polarity === 'like' ? 'люблю' : 'не люблю'}
                   </span>
-                  <span className="mono truncate text-caption text-muted">
-                    {p.folder_path.join(' / ')}
+                  <span className="recent__value" title="Сила правила">
+                    {p.strength}/5
                   </span>
                 </span>
               </button>
@@ -75,6 +93,11 @@ export function RecentCard({
           ))}
         </ul>
       )}
+
+      <button type="button" className="recent__all" onClick={onOpenAllRules}>
+        Все правила
+        <Icon name="chevron-right" className="icon--plain" />
+      </button>
     </Card>
   );
 }

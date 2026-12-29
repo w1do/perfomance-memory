@@ -1,32 +1,29 @@
 import { useState } from 'react';
 import { Icon } from '../components/Icon';
-import { Illustration } from '../components/Illustration';
 import { Card } from '../components/ui/Card';
+import { Decor } from '../components/Decor';
 import { api } from '../lib/api';
+import { writeAccountEmail } from '../lib/prefs';
 
-/**
- * Вход по email и паролю (ADMIN_EMAIL / ADMIN_PASSWORD из .env): стеклянная карточка над сиянием (PageBackdrop).
- * Сессия — httpOnly-cookie, во фронтенде токенов нет; после 5 неудачных попыток api отвечает 429.
- */
 export function Login({ onDone }: { onDone: () => void }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   return (
-    <main className="flex min-h-dvh items-center justify-center p-gutter">
+    <main className="login-screen">
       <Card
         as="form"
-        variant="glass"
-        tone="accent"
+        className="login-card"
+        reveal={false}
         lift={false}
-        className="flex w-full max-w-form flex-col gap-md"
         onSubmit={async (e) => {
           e.preventDefault();
           setBusy(true);
           setError(null);
           try {
             await api.login(email, password);
+            writeAccountEmail(email);
             onDone();
           } catch (err) {
             setError((err as Error).message);
@@ -35,14 +32,12 @@ export function Login({ onDone }: { onDone: () => void }) {
           }
         }}
       >
-        <Illustration
-          name="hero"
-          className="blur-in mx-auto w-40 text-text"
-          style={{ '--illustration-bg': 'transparent' }}
-        />
-        <div>
-          <div className="eyebrow">Вход</div>
-          <h1 className="text-h2">Память предпочтений</h1>
+        <div className="login__brand">
+          <Decor name="decor-1" className="login__mark" />
+          <div>
+            <div className="eyebrow">Вход</div>
+            <h1 className="login__title">Память предпочтений</h1>
+          </div>
         </div>
         <label className="flex flex-col gap-1">
           <span className="eyebrow">Email</span>
@@ -69,7 +64,7 @@ export function Login({ onDone }: { onDone: () => void }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        {error && <p className="m-0 text-danger">{error}</p>}
+        {error && <p className="m-0 text-[var(--red)]">{error}</p>}
         <button className="btn btn-primary" disabled={busy || !email || !password}>
           <Icon name="lock" /> {busy ? 'Вхожу…' : 'Войти'}
         </button>

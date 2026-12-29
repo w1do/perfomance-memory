@@ -1,64 +1,108 @@
-/**
- * Шапка экрана папок: Card роли service с 3D folders (lg), хлебные крошки (кнопки-префиксы),
- * заголовок папки, счётчики «люблю / не люблю» и FilterBar (поиск и чипы из /api/facets).
- */
-import type { ComponentProps } from 'react';
+import { pathCrumbs, projectBadge } from '../../lib/folders';
+import type { FolderNode } from '../../lib/types';
 import { Badge } from '../Badges';
-import { FilterBar } from '../FilterBar';
-import { Card } from '../ui/Card';
+import { plural, RULES } from '../home/plural';
+import { Icon } from '../Icon';
+import { SchemaActions } from '../schema/SchemaActions';
 
 export function FolderHeaderCard({
   path,
-  onSelect,
+  node,
+  tree,
   counts,
-  filterBar,
+  onSelect,
+  onOpenTree,
+  onCreate,
+  onRename,
+  onRemove,
 }: {
-  path: string | null;
-  onSelect: (path: string | null) => void;
+  path: string;
+  node: FolderNode | null;
+  tree: FolderNode[];
   counts: { like: number; dislike: number };
-  filterBar: ComponentProps<typeof FilterBar>;
+  onSelect: (path: string | null) => void;
+  onOpenTree: () => void;
+  onCreate: () => void;
+  onRename: () => void;
+  onRemove: () => void;
 }) {
-  const parts = path ? path.split('/') : [];
+  const crumbs = pathCrumbs(path);
+  const badge = node ? projectBadge(node) : null;
+  const loaded = counts.like + counts.dislike;
+
   return (
-    <Card tone="service" icon3d="folders" icon3dSize="lg" index={0} lift={false}>
-      <div className="card-head flex flex-col gap-1">
-        <div className="eyebrow">{path ? 'Папка' : 'Все папки'}</div>
-        {parts.length > 0 && (
-          <nav aria-label="Путь к папке" className="mono text-caption text-muted">
-            <button className="hover:text-text hover:underline" onClick={() => onSelect(null)}>
-              Все правила
-            </button>
-            {parts.map((seg, i) => {
-              const last = i === parts.length - 1;
-              return (
-                <span key={i}>
-                  <span aria-hidden="true"> › </span>
-                  {last ? (
-                    <span aria-current="page" className="text-text-2">
-                      {seg}
-                    </span>
-                  ) : (
-                    <button
-                      className="hover:text-text hover:underline"
-                      onClick={() => onSelect(parts.slice(0, i + 1).join('/'))}
-                    >
-                      {seg}
-                    </button>
-                  )}
-                </span>
-              );
-            })}
-          </nav>
-        )}
-        <h1 className="text-h2 break-words">{parts.at(-1) ?? 'Все правила'}</h1>
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Badge role="like">люблю · {counts.like}</Badge>
-          <Badge role="dislike">не люблю · {counts.dislike}</Badge>
+    <header className="folder-hero" data-accent={path.length % 5}>
+      <nav aria-label="Путь к папке" className="crumbs">
+        <button type="button" className="crumbs__link" onClick={() => onSelect(null)}>
+          Все папки
+        </button>
+        {crumbs.map((crumb, index) => (
+          <span className="crumbs__item" key={crumb.path}>
+            <Icon name="chevron-right" className="crumbs__sep icon--plain" />
+            {index === crumbs.length - 1 ? (
+              <span className="crumbs__current" aria-current="page">
+                {crumb.label}
+              </span>
+            ) : (
+              <button type="button" className="crumbs__link" onClick={() => onSelect(crumb.path)}>
+                {crumb.label}
+              </button>
+            )}
+          </span>
+        ))}
+      </nav>
+
+      <div className="folder-hero__main">
+        <span className="folder-hero__tile" aria-hidden="true">
+          <Icon name="folder-open" />
+        </span>
+        <div className="folder-hero__text">
+          <div className="folder-hero__title-row">
+            <h2 className="folder-hero__name">{crumbs.at(-1)?.label ?? path}</h2>
+            {badge && <span className="project-badge">{badge}</span>}
+          </div>
+          <div className="folder-hero__meta">
+            <Badge role="like">люблю · {counts.like}</Badge>
+            <Badge role="dislike">не люблю · {counts.dislike}</Badge>
+            <span className="folder-hero__total">
+              {node
+                ? `${node.total_count} ${plural(node.total_count, RULES)} в папке`
+                : `${loaded} ${plural(loaded, RULES)}`}
+            </span>
+          </div>
+        </div>
+        <div className="folder-hero__actions">
+          <button type="button" className="btn btn-ghost" onClick={onOpenTree}>
+            <Icon name="folder-open" />
+            Дерево папок
+          </button>
+          <SchemaActions tree={tree} />
+          <button type="button" className="btn btn-ghost" disabled={!node} onClick={onCreate}>
+            <Icon name="plus" />
+            Новая подпапка
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn--icon-only"
+            disabled={!node}
+            aria-label="Переименовать папку"
+            title="Переименовать папку"
+            onClick={onRename}
+          >
+            <Icon name="pencil" />
+          </button>
+          <button
+            type="button"
+            className="btn btn-ghost btn--icon-only btn--danger"
+            disabled={!node}
+            aria-label="Удалить папку"
+            title="Удалить папку"
+            onClick={onRemove}
+          >
+            <Icon name="trash" />
+          </button>
         </div>
       </div>
-      <div className="mt-md">
-        <FilterBar {...filterBar} />
-      </div>
-    </Card>
+    </header>
   );
 }

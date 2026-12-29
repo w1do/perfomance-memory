@@ -1,6 +1,5 @@
 /** Русское множественное число для счётчиков главной: plural(5, RULES) → «правил». */
 export const RULES = ['правило', 'правила', 'правил'] as const;
-export const FOLDERS = ['папка', 'папки', 'папок'] as const;
 
 export function plural(n: number, forms: readonly [string, string, string]): string {
   const d = Math.abs(n) % 100;

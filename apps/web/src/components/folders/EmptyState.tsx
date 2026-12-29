@@ -1,45 +1,45 @@
-/**
- * Пустые состояния экрана папок: по запросу/фильтрам ничего — 3D search (ui) и «Сбросить фильтры»;
- * пустая папка — 3D new-entry (ai); в базе вообще нет правил — иллюстрация склада empty.
- */
-import { Icon3D } from '../fx/Icon3D';
-import { Illustration } from '../Illustration';
-import { Card } from '../ui/Card';
+import type { IconName } from '../../lib/assets';
+import { Icon } from '../Icon';
 
-export function EmptyState({
-  kind,
-  onReset,
-}: {
-  kind: 'filtered' | 'folder' | 'nothing';
-  onReset: () => void;
-}) {
+type Kind = 'filtered' | 'folder' | 'nothing' | 'root';
+
+const COPY: Record<Kind, { title: string; text: string; icon: IconName }> = {
+  filtered: {
+    title: 'Ничего не нашлось',
+    text: 'Попробуйте другое слово или снимите фильтры — поиск ищет и по смыслу, и по словам.',
+    icon: 'search',
+  },
+  folder: {
+    title: 'В папке пока пусто',
+    text: 'Скажите правило на «Обзоре» — модель разложит его по папкам, и оно появится здесь.',
+    icon: 'folder',
+  },
+  nothing: {
+    title: 'Правил пока нет',
+    text: 'Скажите первую фразу на «Обзоре» — модель разложит её по папкам и полям.',
+    icon: 'ai',
+  },
+  root: {
+    title: 'Папок пока нет',
+    text: 'Создайте первую папку или добавьте правило — папка появится сама.',
+    icon: 'folder-open',
+  },
+};
+
+export function EmptyState({ kind, onReset }: { kind: Kind; onReset: () => void }) {
+  const copy = COPY[kind];
   return (
-    <Card
-      tone={kind === 'filtered' ? 'ui' : 'ai'}
-      index={1}
-      lift={false}
-      className="flex flex-col items-center gap-sm py-lg text-center"
-    >
-      {kind === 'filtered' && <Icon3D name="search" size="sm" placement="center" tone="ui" />}
-      {kind === 'folder' && <Icon3D name="new-entry" size="sm" placement="center" tone="ai" />}
-      {kind === 'nothing' && <Illustration name="empty" className="w-48 text-muted" />}
-      {kind === 'filtered' ? (
-        <>
-          <p className="m-0 max-w-text text-lead">
-            Ничего не нашлось — попробуйте другое слово или снимите фильтры
-          </p>
-          <button className="btn btn-ghost btn-sm" onClick={onReset}>
-            Сбросить фильтры
-          </button>
-        </>
-      ) : (
-        <>
-          <p className="m-0 text-lead font-semibold">Здесь пока нет правил</p>
-          <p className="m-0 max-w-text text-text-2">
-            Попробуйте искать по смыслу: «длинные файлы», «спиннинг»
-          </p>
-        </>
+    <div className="empty-state">
+      <span className="empty-state__mark" aria-hidden="true">
+        <Icon name={copy.icon} />
+      </span>
+      <h3 className="empty-state__title">{copy.title}</h3>
+      <p className="empty-state__text">{copy.text}</p>
+      {kind === 'filtered' && (
+        <button type="button" className="btn btn-ghost" onClick={onReset}>
+          Сбросить фильтры
+        </button>
       )}
-    </Card>
+    </div>
   );
 }

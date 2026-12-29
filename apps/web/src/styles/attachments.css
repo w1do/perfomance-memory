@@ -1,10 +1,8 @@
-/* Референсы: полоса миниатюр в карточке, плитки редактора и превью, зона добавления, Lightbox.
-   Только токены frost-01 (tokens*.css, tokens-fx.css); тач-цели — не меньше 44 px. */
 @layer components {
   .attachment-strip {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 6px;
+    gap: 8px;
   }
   .attachment-strip__cell {
     position: relative;
@@ -13,7 +11,7 @@
     padding: 0;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     background: var(--color-surface-2);
   }
   .attachment-strip__cell img {
@@ -35,12 +33,14 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
-    padding: 2px 6px;
+    gap: 5px;
+    padding: 4px 8px;
     border: 0;
     border-radius: var(--radius-full);
     background: transparent;
     color: var(--color-muted);
+    font-size: var(--text-caption);
+    cursor: pointer;
   }
   .pref-card__attachments:hover {
     background: var(--color-surface-2);
@@ -61,7 +61,7 @@
   .attachment-section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: 12px;
     border-radius: var(--radius-md);
   }
   .attachment-section[data-drop='active'] {
@@ -71,7 +71,7 @@
   .attachment-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
-    gap: var(--space-sm);
+    gap: 10px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -87,7 +87,7 @@
     aspect-ratio: 1;
     overflow: hidden;
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
+    border-radius: 10px;
     background: var(--color-surface-2);
   }
   .attachment-tile[data-status='error'] .attachment-tile__frame {
@@ -158,8 +158,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 8px;
-    padding: var(--space-sm);
+    gap: 10px;
+    padding: 12px;
     border: 1px dashed var(--color-border-strong);
     border-radius: var(--radius-md);
     background: color-mix(in srgb, var(--color-surface) 92%, transparent);
@@ -180,21 +180,18 @@
     justify-content: center;
     padding: var(--space-sm);
     background: var(--backdrop);
-    -webkit-backdrop-filter: blur(6px);
-    backdrop-filter: blur(6px);
   }
   .lightbox__panel {
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: var(--space-sm);
+    gap: 12px;
     width: min(1100px, 100%);
     max-height: calc(100dvh - 2 * var(--space-sm));
-    padding: var(--space-sm);
+    padding: 12px;
     border: 1px solid var(--color-border);
     border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-lg);
+    background: var(--surface);
     outline: none;
   }
   .lightbox__bar {
@@ -212,7 +209,7 @@
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
     align-items: center;
-    gap: var(--space-sm);
+    gap: 12px;
     min-height: 0;
   }
   .lightbox__image {

@@ -1,112 +1,135 @@
-/*
- * Design tokens. Source: CMS palette_show("frost-01") — семейство «Иней», направление landing-d1328fa3
- * (brand_storm, genre landing). Шрифты: пара frost-inter + JetBrains Mono.
- * Ролевые цвета — схема автора (PROMPT §7.1); *-ink — затемнённые варианты для текста (WCAG AA ≥ 4.5).
- */
 :root {
-  color-scheme: light;
-  --backdrop: rgba(15, 26, 46, 0.42);
-  --color-accent: #2563eb;
-  --color-accent-bright: #4f86f7;
+  color-scheme: dark;
+  --bg: #080808;
+  --surface: #111113;
+  --surface-2: #18191b;
+  --card-hover: #1e1e1f;
+  --active: #26262a;
+  --border: #242426;
+  --border-strong: #2a2a2c;
+  --text: #ffffff;
+  --muted: #7d7d7e;
+  --muted-2: #9a9a9b;
+  --blue: #68a0f8;
+  --green: #48c880;
+  --orange: #ff812e;
+  --yellow: #f0c020;
+  --yellow-2: #ffd128;
+  --lavender: #b898f8;
+  --red: #ff4040;
+  --hatch-bg: #1e1e1f;
+  --hatch-line: #2c2c2c;
+  --donut-track: #1e1e1f;
+  --donut-1: var(--orange);
+  --donut-2: var(--blue);
+  --donut-3: var(--lavender);
+  --donut-4: var(--green);
+  --donut-5: var(--yellow);
+  --donut-6: #3a3a3c;
+  --donut-other: var(--donut-6);
+  --text-hover: #e9e9e9;
+  --control-bg: #161618;
+  --placeholder: #666666;
+  --line: #19191b;
+  --line-soft: #232324;
+  --line-strong: #3a3a3c;
+  --search-border: #252527;
+  --chip-bg: #222326;
+  --status-bg: #262628;
+  --window-frame: #505050;
+  --canvas-1: #161616;
+  --canvas-2: #272727;
+  --canvas-3: #3e3e3e;
+  --mask-solid: #000000;
+
+  --backdrop: rgba(0, 0, 0, 0.72);
+  --color-bg: var(--bg);
+  --color-bg-deep: #0b0b0c;
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-text: var(--text);
+  --color-text-secondary: #b0b0b2;
+  --color-muted: var(--muted);
+  --color-muted-dim: #666667;
+  --color-muted-strong: var(--muted-2);
+  --color-accent: var(--blue);
+  --color-accent-bright: #8cb8ff;
+  --color-accent-deep: #4f87dd;
+  --color-accent-soft: #1a2740;
   --color-accent-contrast: #ffffff;
-  --color-accent-contrast-soft: #e6eefe;
-  --color-accent-deep: #1b47b8;
-  --color-accent-soft: #dce8fe;
-  --color-bg: #f4f7fc;
-  --color-bg-deep: #e8eff9;
-  --color-border: #e2eaf6;
-  --color-border-strong: #c7d7ec;
-  --color-danger: #dc2b4b;
-  --color-info: #2563eb;
-  --color-ink: #0b1428;
-  --color-ink-2: #131f3a;
-  --color-ink-3: #1b2c50;
-  --color-ink-border: #25375e;
-  --color-ink-border-strong: #33497a;
-  --color-muted: #66748e;
-  --color-muted-dim: #9ba7bc;
-  --color-on-deep: #eef3fc;
-  --color-on-deep-border: #25375e;
-  --color-on-deep-muted: #8b9bb8;
-  --color-on-deep-secondary: #c2cfe6;
-  --color-success: #17a673;
-  --color-surface: #ffffff;
-  --color-surface-2: #f7fafe;
-  --color-text: #0f1a2e;
-  --color-text-secondary: #33405a;
-  --shadow-accent: 0 14px 32px rgba(37, 99, 235, 0.3);
-  --shadow-lg: 0 36px 80px rgba(15, 26, 46, 0.12);
-  --shadow-md: 0 14px 34px rgba(15, 26, 46, 0.08);
-  --shadow-sm: 0 1px 2px rgba(15, 26, 46, 0.06);
+  --color-accent-contrast-soft: #dce8ff;
+  --color-danger: var(--red);
+  --color-info: var(--blue);
+  --color-success: var(--green);
+  --color-ink: #080808;
+  --color-ink-2: #111113;
+  --color-ink-3: #1b1b1d;
+  --color-ink-border: var(--border);
+  --color-ink-border-strong: var(--border-strong);
+  --color-on-deep: #ffffff;
+  --color-on-deep-secondary: #b0b0b2;
+  --color-on-deep-muted: var(--muted);
+  --color-on-deep-border: var(--border);
+  --shadow-accent: none;
+  --shadow-lg: none;
+  --shadow-md: none;
+  --shadow-sm: none;
 
-  /* роли: основной / мягкий / текст (AA) */
-  --role-like: #e0457b;
-  --role-like-soft: #ffd6e8;
-  --role-like-ink: #aa345d;
-  --role-dislike: #666666;
-  --role-dislike-soft: #ededed;
-  --role-dislike-ink: #666666;
-  --role-ui: #3a6ff7;
-  --role-ui-soft: #d6e4ff;
-  --role-ui-ink: #305bcb;
-  --role-ai: #8a3ffc;
-  --role-ai-soft: #e9d6ff;
-  --role-ai-ink: #7736d9;
-  --role-mcp: #0fa3d1;
-  --role-mcp-soft: #d6f5ff;
-  --role-mcp-ink: #0b7292;
-  --role-service: #1baa5c;
-  --role-service-soft: #d6ffe4;
-  --role-service-ink: #147e44;
-  --role-enrich: #f07a1a;
-  --role-enrich-soft: #ffe3cc;
-  --role-enrich-ink: #9e5111;
-  --role-net: #e0a800;
-  --role-net-soft: #fff1c2;
-  --role-net-ink: #866500;
+  --role-like: var(--green);
+  --role-like-soft: #15301f;
+  --role-like-ink: #62d89a;
+  --role-dislike: var(--red);
+  --role-dislike-soft: #3a1919;
+  --role-dislike-ink: #ff6b6b;
+  --role-ui: var(--blue);
+  --role-ui-soft: #1a2740;
+  --role-ui-ink: #8cb8ff;
+  --role-ai: var(--lavender);
+  --role-ai-soft: #2a2140;
+  --role-ai-ink: #c7adff;
+  --role-mcp: var(--orange);
+  --role-mcp-soft: #3a2416;
+  --role-mcp-ink: #ff9a55;
+  --role-service: var(--green);
+  --role-service-soft: #15301f;
+  --role-service-ink: #62d89a;
+  --role-enrich: var(--yellow-2);
+  --role-enrich-soft: #3a3214;
+  --role-enrich-ink: var(--yellow-2);
+  --role-net: var(--yellow);
+  --role-net-soft: #3a3214;
+  --role-net-ink: var(--yellow);
 
-  /* текстура фона (PROMPT §7.2: 4–8 %) */
-  --texture-opacity: 0.06;
-
-  /* типографика и шкалы frost-01 */
+  --texture-opacity: 0.04;
   --font-heading: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-body: 'Inter', 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'Cascadia Code', ui-monospace, SFMono-Regular, monospace;
-  --text-display: 64px;
-  --text-h1: 48px;
-  --text-h2: 36px;
-  --text-h3: 23px;
-  --text-lead: 20px;
-  --text-body: 17px;
-  --text-caption: 13px;
-  --leading-tight: 1.06;
-  --leading-normal: 1.65;
-  --weight-heading: 700;
+  --text-display: 40px;
+  --text-h1: 30px;
+  --text-h2: 26px;
+  --text-h3: 16px;
+  --text-lead: 16px;
+  --text-body: 14px;
+  --text-caption: 12px;
+  --leading-tight: 1.15;
+  --leading-normal: 1.55;
+  --weight-heading: 600;
   --weight-body: 400;
-  --tracking-heading: -0.03em;
-  --tracking-eyebrow: 0.16em;
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 26px;
+  --tracking-heading: -0.015em;
+  --tracking-eyebrow: 0;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --radius-full: 999px;
-  --space-sm: 12px;
-  --space-md: 22px;
-  --space-lg: 36px;
-  --space-xl: 64px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
   --gutter: 18px;
-  --motion-duration: 460ms;
-  --motion-easing: cubic-bezier(0.22, 1, 0.36, 1);
-  --motion-stagger: 80ms;
-}
-
-@media (min-width: 768px) {
-  :root {
-    --gutter: 44px;
-  }
-}
-
-@media (min-width: 1920px) {
-  :root {
-    --gutter: 64px; /* space.xl */
-  }
+  --motion-duration: 240ms;
+  --motion-duration-slow: 280ms;
+  --motion-easing: cubic-bezier(0.2, 0.75, 0.25, 1);
+  --motion-stagger: 40ms;
 }

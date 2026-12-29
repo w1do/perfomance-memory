@@ -1,7 +1,3 @@
-/**
- * Карточка правила (только просмотр): Card в краске полярности; полярность показывает колонка, теги — нейтральные,
- * «почему» и «так / не так» — если есть; уровень/путь/дата — одной тихой строкой; действия на hover; перетаскивание на папку; редактор и история — preference/*.
- */
 import { useId, useState } from 'react';
 import { useCopyRule } from '../hooks/useCopyRule';
 import { api } from '../lib/api';
@@ -36,8 +32,8 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
     try {
       await api.remove(p.id);
       toast('Правило удалено', 'info');
-    } catch (e) {
-      toast((e as Error).message, 'error');
+    } catch (error) {
+      toast((error as Error).message, 'error');
     }
   };
 
@@ -47,7 +43,7 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
     <Card
       as="article"
       tone={p.polarity}
-      className="pref-card flex flex-col gap-sm"
+      className="pref-card"
       index={Math.min(index, 8)}
       reveal={index < 8}
       lift
@@ -60,10 +56,23 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
       }}
       onDragEnd={() => setDragging(false)}
     >
-      <div className="flex items-start gap-2">
-        <h3 className="min-w-0 flex-1 text-lead font-semibold break-words">{p.statement}</h3>
-        <span className="pref-card__actions -mt-1 -mr-2 flex shrink-0">
+      <div className="pref-card__head">
+        <div className="pref-card__badges">
+          <span className="pref-polarity" data-polarity={p.polarity}>
+            <Icon name={p.polarity} />
+            {p.polarity === 'like' ? 'люблю' : 'не люблю'}
+          </span>
+          <Tip content={LEVEL_HINT[p.level]}>
+            {(t) => (
+              <span {...t} className="pref-level">
+                <LevelBadge level={p.level} />
+              </span>
+            )}
+          </Tip>
+        </div>
+        <span className="pref-card__actions">
           <button
+            type="button"
             className="btn-icon"
             onClick={copy}
             disabled={copying}
@@ -77,26 +86,38 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
           >
             <Icon name="copy" />
           </button>
-          <button className="btn-icon" onClick={() => setEditing(true)} aria-label="Редактировать">
+          <button
+            type="button"
+            className="btn-icon"
+            onClick={() => setEditing(true)}
+            aria-label="Редактировать"
+            title="Редактировать"
+          >
             <Icon name="pencil" />
           </button>
-          <button className="btn-icon" onClick={remove} aria-label="Удалить">
+          <button
+            type="button"
+            className="btn-icon btn-icon--danger"
+            onClick={remove}
+            aria-label="Удалить"
+            title="Удалить"
+          >
             <Icon name="trash" />
           </button>
         </span>
       </div>
+
+      <h3 className="pref-card__statement">{p.statement}</h3>
       {p.details ? (
-        <p className="m-0 text-[15px] leading-relaxed text-text-2">{p.details}</p>
+        <p className="pref-card__details">{p.details}</p>
       ) : (
         p.raw_text.trim() !== p.statement.trim() && (
-          <p
-            className="m-0 text-caption text-muted italic"
-            title="Пояснения нет — показана исходная фраза"
-          >
+          <p className="pref-card__raw" title="Пояснения нет — показана исходная фраза">
             «{p.raw_text}»
           </p>
         )
       )}
+
       <AttachmentStrip
         preferenceId={p.id}
         attachments={attachments}
@@ -105,49 +126,46 @@ export function PreferenceCard({ p, index = 0 }: { p: Preference; index?: number
       />
       <RationaleView r={p} />
       <ConstraintList items={p.constraints} />
+
       {(p.applies_to.length > 0 || p.tags.length > 0) && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          {p.applies_to.map((a) => (
-            <Badge key={`a-${a}`} role="ai" mono>
-              {a}
+        <div className="pref-card__tags">
+          {p.applies_to.map((value) => (
+            <Badge key={`a-${value}`} role="ai" mono>
+              {value}
             </Badge>
           ))}
-          {p.tags.map((t) => (
-            <Tag key={`t-${t}`}>#{t}</Tag>
+          {p.tags.map((tag) => (
+            <Tag key={`t-${tag}`}>#{tag}</Tag>
           ))}
         </div>
       )}
-      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-sm text-caption text-muted">
-        <Tip content={LEVEL_HINT[p.level]}>
-          {(t) => (
-            <span {...t} className="inline-flex rounded-full p-1">
-              <LevelBadge level={p.level} />
-            </span>
-          )}
-        </Tip>
-        <PathLabel path={p.folder_path} className="min-w-0 truncate text-caption" />
+
+      <div className="pref-card__foot">
+        <PathLabel path={p.folder_path} className="pref-card__path" />
         {attachments.length > 0 && (
           <button
             type="button"
-            className="pref-card__attachments text-caption"
+            className="pref-card__attachments"
             onClick={() => setViewer(0)}
             aria-label={`Референсы: ${attachments.length}. Открыть просмотр`}
           >
             <Icon name="image" /> {attachments.length}
           </button>
         )}
-        <span className="ml-auto">{formatDate(p.updated_at)}</span>
         {p.history.length > 0 && (
           <button
-            className="inline-flex items-center gap-1 text-caption text-muted hover:text-text"
-            onClick={() => setShowHistory((v) => !v)}
+            type="button"
+            className="pref-card__history"
+            onClick={() => setShowHistory((value) => !value)}
             aria-expanded={showHistory}
             aria-controls={historyId}
           >
             <Icon name="clock" /> {p.history.length}
           </button>
         )}
+        <span className="pref-card__date">{formatDate(p.updated_at)}</span>
       </div>
+
       {p.history.length > 0 && (
         <PreferenceHistory id={historyId} open={showHistory} items={p.history} />
       )}

@@ -1,90 +1,110 @@
-/* Составные контролы фундамента (контракт §4.12): .seg, .code-block, .token-ph, .status-dot,
-   .row-item, .tile, .collapse, .tip. Только токены frost-01 и производные из tokens-fx.css. */
 @layer components {
   .seg {
     display: inline-flex;
-    gap: 2px;
+    gap: 3px;
     padding: 3px;
-    border-radius: var(--radius-full);
-    background: color-mix(in srgb, var(--color-bg-deep) 70%, transparent);
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--control-bg);
   }
   .seg__item {
-    border-radius: var(--radius-full);
-    padding: 6px 14px;
-    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-block-size: 30px;
+    padding: 0 12px;
+    border-radius: 999px;
+    color: var(--muted-2);
+    font-size: 12px;
     font-weight: 500;
-    color: var(--color-text-secondary);
-    transition: background-color var(--motion-duration-fast) var(--motion-easing);
+    line-height: 1.2;
+    white-space: nowrap;
+    transition:
+      transform 200ms var(--motion-easing),
+      opacity 200ms var(--motion-easing);
   }
   .seg__item:hover {
-    color: var(--color-text);
+    color: var(--text);
   }
-  .seg__item:is([aria-selected='true'], [aria-current='page']) {
-    background: var(--color-surface);
-    color: var(--color-text);
-    box-shadow: var(--shadow-sm);
+  .seg__item:active {
+    transform: scale(0.97);
+  }
+  .seg__item:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true']) {
+    background: var(--text);
+    color: var(--bg);
+  }
+  .seg__count {
+    color: var(--muted);
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .seg__item:is([aria-selected='true'], [aria-current='page'], [aria-pressed='true']) .seg__count {
+    color: color-mix(in srgb, var(--bg) 65%, transparent);
   }
   .code-block {
+    margin: 0;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--color-text-secondary);
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: 12px;
     line-height: 1.6;
     font-variant-ligatures: none;
     white-space: pre-wrap;
-    overflow-wrap: anywhere; /* длинные команды переносятся, без горизонтального скролла */
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-bg-deep) 80%, transparent);
-    color: var(--color-text);
+    overflow-wrap: anywhere;
   }
   .token-ph {
-    font: inherit;
     padding: 0 4px;
-    border-radius: calc(var(--radius-sm) / 2);
-    background: var(--role-mcp-soft);
-    color: var(--role-mcp-ink);
+    border-radius: 5px;
+    background: var(--role-ai-soft);
+    color: var(--role-ai-ink);
   }
   .status-dot {
     display: inline-block;
-    inline-size: 8px;
-    block-size: 8px;
-    border-radius: 50%;
+    inline-size: 6px;
+    block-size: 6px;
     flex: none;
-    background: var(--color-muted);
+    border-radius: 50%;
+    background: var(--muted);
   }
   .status-dot[data-state='ok'] {
-    background: var(--role-service);
+    background: var(--green);
   }
   .status-dot[data-state='down'] {
-    background: var(--color-danger);
+    background: var(--red);
   }
   .row-item {
     display: flex;
     align-items: center;
-    gap: var(--space-sm);
-    min-block-size: 44px;
-    padding: 8px 12px;
-    border-radius: var(--radius-sm);
-    transition: background-color var(--motion-duration-fast) var(--motion-easing);
+    gap: 10px;
+    min-block-size: 46px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    transition:
+      transform 200ms var(--motion-easing),
+      opacity 200ms var(--motion-easing);
   }
   .row-item:hover {
-    background: color-mix(in srgb, var(--color-surface-2) 80%, transparent);
+    background: var(--card-hover);
   }
   .tile {
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: var(--space-sm);
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-surface-2) 80%, transparent);
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-2);
     transition:
-      border-color var(--motion-duration-fast) var(--motion-easing),
-      translate var(--motion-duration-fast) var(--motion-easing);
+      transform 200ms var(--motion-easing),
+      opacity 200ms var(--motion-easing);
   }
   .tile:hover {
-    border-color: var(--color-accent);
-    translate: 0 -1px;
+    border-color: var(--border-strong);
+    background: var(--card-hover);
   }
   .collapse {
     display: grid;
@@ -97,18 +117,26 @@
     min-block-size: 0;
     overflow: hidden;
   }
+  .deep {
+    background: var(--surface);
+  }
   .tip {
     position: fixed;
     z-index: var(--z-tip);
     max-inline-size: 260px;
     padding: 8px 10px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--color-ink-border-strong);
-    background: var(--color-ink-2); /* on-deep на ink-2: 14.68:1 */
-    color: var(--color-on-deep);
-    font-size: var(--text-caption);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 12px;
     line-height: 1.45;
-    box-shadow: var(--shadow-md);
     pointer-events: none;
+    animation: tip-in 180ms ease-out backwards;
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+    }
   }
 }

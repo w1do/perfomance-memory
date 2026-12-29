@@ -1,4 +1,3 @@
-/** Бейджи, ограничения и путь. Краски — роли из lib/roles (токены --role-*). Уровень правила — Level.tsx. */
 import type { ReactNode } from 'react';
 import type { Role } from '../lib/roles';
 import type { Constraint, Polarity } from '../lib/types';
@@ -28,18 +27,17 @@ export function Badge({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-caption font-medium ${ROLE_CLASS[role]} ${mono ? 'mono' : ''}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-caption font-medium ${ROLE_CLASS[role]} ${mono ? 'mono' : ''}`}
     >
       {children}
     </span>
   );
 }
 
-/** Нейтральная «пилюля» для тегов и меток: не спорит с цветными ролями. */
 export function Tag({ children, mono }: { children: ReactNode; mono?: boolean }) {
   return (
     <span
-      className={`inline-flex items-center rounded-full bg-surface-2 px-2 py-0.5 text-caption text-text-2 ring-1 ring-border ${mono ? 'mono' : ''}`}
+      className={`inline-flex items-center rounded-full bg-surface-2 px-2.5 py-1 text-caption text-text-2 ring-1 ring-border ${mono ? 'mono' : ''}`}
     >
       {children}
     </span>
